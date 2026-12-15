@@ -1,0 +1,5 @@
+*.apkg
+*.pldeck
+local_decks/
+__pycache__/
+.env*

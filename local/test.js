@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),P=require('./engine.js');
+for(const [s,t,out] of [['ni',3,'nǐ'],['peng',2,'péng'],['you',3,'yǒu'],['xue',2,'xué'],['liu',2,'liú'],['gui',4,'guì'],['nv',3,'nǚ'],['lü',4,'lǜ'],['men',5,'men'],['ou',1,'ōu'],['hao',3,'hǎo']])assert.equal(P.accent(s,t),out);
+assert.deepEqual(P.token(' NÜ ',3),{s:'nü',t:3});assert.equal(P.token('bc',2),null);assert.equal(P.token('ma',0),null);assert.equal(P.base('Nǚ'), 'nü');
+const seq=(...a)=>a.map(([s,t])=>P.token(s,t));const variants=[{original:seq(['ni',3],['hao',3]),spoken:seq(['ni',2],['hao',3])}];assert(P.evaluate(variants[0].original,variants).exact);assert(P.evaluate(variants[0].spoken,variants).exact);assert(!P.evaluate(seq(['ni',4],['hao',3]),variants).exact);assert.deepEqual(P.evaluate(seq(['ni',4],['hao',3]),variants).parts,['tone','correct']);assert.equal(P.evaluate(seq(['ni',3]),variants).missing,1);
+const neutral=[{original:seq(['ni',3],['men',5]),spoken:seq(['ni',3],['men',5])}];
+assert(P.evaluate(seq(['ni',3],['men',5]),neutral).exact);
+assert(!P.evaluate(seq(['ni',5],['men',5]),neutral).exact);
+assert(!P.evaluate(seq(['ni',3],['men',2]),neutral).exact);
+assert(!P.evaluate(seq(['nimen',5]),neutral).exact);
+const middle=[{original:seq(['de',5],['hua',4]),spoken:seq(['de',5],['hua',4])}];
+assert(P.evaluate(seq(['dehua',4]),middle).exact);
+assert.deepEqual(P.evaluate(seq(['dehua',4]),middle).input,seq(['de',5],['hua',4]));
+assert(!P.evaluate(seq(['nihao',3]),variants).exact);
+console.log('All core assertions passed.');
+const v=(...a)=>[{original:seq(...a),spoken:seq(...a)}];
+let ref=v(['wo',3],['men',5],['hao',3]);
+let r=P.evaluate(seq(['wo',3],['hao',3]),ref);assert.deepEqual(r.ops.map(o=>o.status),['correct','missing','correct']);
+r=P.evaluate(seq(['wo',3],['men',5],['de',5],['hao',3]),ref);assert.deepEqual(r.ops.map(o=>o.status),['correct','correct','extra','correct']);
+r=P.evaluate(seq(['wo',3],['menhao',3]),ref);assert(r.exact);assert.equal(r.count,3);
+assert(!P.evaluate(seq(['womenhao',3]),ref).exact);
+assert(P.evaluate(seq(['dehua',4]),v(['de',5],['hua',4])).exact);
+assert(P.evaluate(seq(['na',3],['r',5]),v(['nar',3])).exact);
+assert(P.evaluate(seq(['nar',3]),v(['nar',3])).exact);
+assert(!P.evaluate(seq(['na',3],['r',2]),v(['nar',3])).exact);
+assert.deepEqual(P.evaluate(seq(['mei',2],['kong',4]),v(['mei',2],['you',3],['kong',4])).ops.map(o=>o.status),['correct','missing','correct']);
+const alternatives=[...v(['xiang',3]),...v(['xiang',3],['yao',4])];assert(P.evaluate(seq(['xiang',3]),alternatives).exact);assert(P.evaluate(seq(['xiang',3],['yao',4]),alternatives).exact);assert(!P.evaluate(seq(['xiang',2]),alternatives).exact);
+assert(!P.evaluate(seq(['ni',3],['hao',3],['ma',5]),variants).exact);
+assert.deepEqual(P.evaluate(seq(['ni',3],['hao',3],['ma',5]),variants).ops.map(o=>o.status),['correct','correct','extra']);
+assert.equal(P.evaluate([],variants).missing,2);
+// Validate every sample answer variant, including curated spoken variants.
+const fs=require('node:fs'),vm=require('node:vm');const cards=JSON.parse(fs.readFileSync(__dirname+'/default.json','utf8')).cards;let tested=0;
+for(const c of cards)for(const a of c.variants){for(const form of [a.original,a.spoken]){assert(P.evaluate(form,c.variants).exact,c.id);tested++;}}
+console.log(`Advanced alignment and ${tested} sample answer checks passed.`);
