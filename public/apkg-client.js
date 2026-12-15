@@ -1,0 +1,5 @@
+'use strict';
+const ApkgClient=(()=>{
+ function create(status=()=>{}){const worker=new Worker('./apkg-worker.js');let id=0,closed=false;const waiting=new Map();const fail=e=>{closed=true;worker.terminate();for(const {reject,timer} of waiting.values()){clearTimeout(timer);reject(e);}waiting.clear();};worker.onmessage=({data:m})=>{const task=waiting.get(m.id);if(!task)return;waiting.delete(m.id);clearTimeout(task.timer);m.error?task.reject(Error(m.error)):task.resolve(m.value);};worker.onerror=e=>fail(Error('APKG reader failed to load. Redeploy with npm dependencies installed. '+(e.message||'')));worker.onmessageerror=()=>fail(Error('APKG reader message failed'));return {call(action,data={}){return new Promise((resolve,reject)=>{if(closed){reject(Error('APKG reader closed'));return}const n=++id;const timer=setTimeout(()=>fail(Error('APKG reader timed out; try a smaller deck or reload the page.')),180000);waiting.set(n,{resolve,reject,timer});worker.postMessage({id:n,action,...data});});},close(){for(const v of waiting.values())clearTimeout(v.timer);fail(Error('APKG reader closed'));}};}
+ return {create};
+})();
