@@ -1,5 +1,5 @@
-const CACHE='pinyin-lab-shell-v1.0-rc1';
-const SHELL=['/','/engine.js','/fsrs.js','/modes.js','/site-config.js','/identity.js','/web-decks.js','/progress.js','/session.js','/deck.js','/analytics.js','/workspace.js','/cloud.js','/cloud-decks.js','/pwa.js','/workspace.css','/default.json','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
+const CACHE='pinyin-lab-shell-v1.0.2';
+const SHELL=['/','/engine.js','/fsrs.js','/modes.js','/site-config.js','/identity.js','/apkg-client.js','/apkg-core.js','/apkg-worker.js','/vendor/jszip.min.js','/vendor/sql-wasm.js','/vendor/sql-wasm.wasm','/vendor/fzstd.js','/web-decks.js','/progress.js','/session.js','/deck.js','/analytics.js','/workspace.js','/cloud.js','/cloud-decks.js','/pwa.js','/workspace.css','/default.json','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pinyin-lab-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!SHELL.includes(u.pathname))return;
