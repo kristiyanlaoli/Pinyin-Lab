@@ -1,1 +1,24 @@
-{"id":"/","name":"Pinyin Lab","short_name":"Pinyin Lab","description":"Practice Mandarin Pinyin and tones","start_url":"/","scope":"/","display":"standalone","background_color":"#101114","theme_color":"#101114","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "Pinyin Lab",
+  "short_name": "Pinyin Lab",
+  "description": "Practice Mandarin Pinyin and tones",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
