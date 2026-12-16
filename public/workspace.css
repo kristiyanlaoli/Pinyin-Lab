@@ -56,3 +56,59 @@
   box-sizing: border-box;
   margin: 0 auto 16px;
 }
+
+/* v1.0.3.2 — compact touch study, aligned to the visible viewport */
+@media(max-width:1024px){
+  body.studying.keyboard-viewport{overflow:hidden;overscroll-behavior:none}
+  .studying.keyboard-viewport .shell{
+    position:fixed;z-index:5;top:var(--study-vv-top,0px);left:0;right:0;
+    width:100%;height:var(--study-vv-height,100dvh);max-height:var(--study-vv-height,100dvh);
+    margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;background:var(--bg);
+  }
+  .studying.keyboard-open .shell{padding:4px 8px 6px}
+  .studying.keyboard-open .shell>header{margin:0 0 3px;gap:6px}
+  .studying.keyboard-open .shell>header .brand{font-size:13px}
+  .studying.keyboard-open #restart{min-height:32px;padding:3px 8px;font-size:12px}
+  .studying.keyboard-open #counter{margin:0 0 4px;font-size:11px;line-height:1.2}
+  .studying.keyboard-open .unified-card{padding:7px 9px;border-radius:12px}
+  .studying.keyboard-open .unified-card .progress{margin:0 0 5px;height:3px}
+  .studying.keyboard-open .unified-card .question-card{
+    position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;
+    justify-content:center;align-items:center;gap:2px 8px;margin:0;
+    padding:2px 0;min-height:0;background:var(--panel);
+  }
+  .studying.keyboard-open .unified-card .hanzi{
+    font-size:clamp(28px,8vw,46px);line-height:1.15;margin:0;min-width:0;
+    flex:0 1 auto;max-width:calc(100% - 50px);overflow-wrap:anywhere;
+  }
+  .studying.keyboard-open .unified-card .speaker{width:44px;height:44px;min-height:44px;padding:7px;flex:none}
+  .studying.keyboard-open #audioStatus:not(:empty){flex-basis:100%;font-size:10px;line-height:1.15}
+  .studying.keyboard-open .unified-card .prompt{font-size:11px;line-height:1.2;margin:3px 0}
+  .studying.keyboard-open .editor-row{gap:5px}
+  .studying.keyboard-open .editor{padding:3px 5px;min-height:44px}
+  .studying.keyboard-open .editor .entry,.studying.keyboard-open .editor .syllable{font-size:clamp(16px,5vw,24px);min-height:30px;line-height:1.2}
+  .studying.keyboard-open #umlaut{width:44px;min-height:44px;padding:3px;font-size:20px;line-height:1.1}
+  .studying.keyboard-open #umlaut small{font-size:9px}
+  .studying.keyboard-open #controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:5px}
+  .studying.keyboard-open .tones,.studying.keyboard-open #latin,.studying.keyboard-open #msg{grid-column:1/-1;margin:0}
+  .studying.keyboard-open .tones{gap:4px}
+  .studying.keyboard-open .tone{min-height:44px;padding:3px 1px;font-size:clamp(12px,3.5vw,17px)}
+  .studying.keyboard-open .tone small{font-size:10px;margin-top:1px}
+  .studying.keyboard-open .tools{grid-column:1;grid-row:2;justify-content:stretch;gap:4px;margin:0;min-width:0}
+  .studying.keyboard-open .tools button{flex:1;min-width:0;min-height:44px;padding:3px 2px;font-size:11px}
+  .studying.keyboard-open #check{grid-column:2;grid-row:2;min-height:44px;margin:0;padding:5px;font-size:13px}
+  .studying.keyboard-open #msg:not(:empty){min-height:0;line-height:1.25;font-size:11px}
+  .studying.keyboard-open #latin button{min-height:36px;padding:3px 8px}
+  .studying.keyboard-open .shortcuts{display:none}
+  .studying.keyboard-open .card-enter{animation:none}
+}
+
+/* Extra-short visible viewport: keep the exit control and progress in one row. */
+@media(max-width:1024px){
+  .studying.keyboard-short .shell>header{justify-content:flex-end}
+  .studying.keyboard-short .shell>header>div{display:none}
+  .studying.keyboard-short #counter{position:absolute;top:12px;left:9px;max-width:calc(100% - 105px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .studying.keyboard-short .unified-card .prompt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+  .studying.keyboard-short .unified-card{padding-top:5px}
+}
