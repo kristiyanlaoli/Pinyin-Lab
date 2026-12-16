@@ -112,3 +112,85 @@
   .studying.keyboard-short .unified-card .prompt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   .studying.keyboard-short .unified-card{padding-top:5px}
 }
+
+/* v1.0.3.3 — balanced phone layout; reserve compact mode for short viewports. */
+@media(max-width:1024px){
+  .studying.keyboard-roomy .shell{
+    padding:10px 14px 12px;
+    display:flex;flex-direction:column;
+  }
+  .studying.keyboard-roomy .shell>header{
+    justify-content:flex-end;min-height:36px;margin:0 0 8px;
+    flex:0 0 auto;
+  }
+  .studying.keyboard-roomy .shell>header>div{display:none}
+  .studying.keyboard-roomy #restart{
+    min-height:36px;padding:5px 12px;font-size:12px;
+    background:transparent;
+  }
+  .studying.keyboard-roomy #study:not([hidden]){
+    display:flex;flex-direction:column;flex:1 0 auto;
+    justify-content:center;min-width:0;
+  }
+  .studying.keyboard-roomy #counter{
+    position:absolute;top:20px;left:14px;
+    max-width:calc(100% - 120px);
+    margin:0;font-size:12px;line-height:1.3;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .studying.keyboard-roomy .unified-card{
+    padding:12px;border-radius:16px;box-shadow:none;
+  }
+  .studying.keyboard-roomy .unified-card .progress{
+    margin:0 0 8px;height:3px;
+  }
+  .studying.keyboard-roomy .unified-card .question-card{
+    display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+    align-items:center;gap:4px;
+    padding:clamp(5px,calc((var(--study-vv-height) - 350px)*.09),17px) 0;
+    position:static;min-height:0;
+  }
+  .studying.keyboard-roomy .unified-card .hanzi{
+    grid-column:2;grid-row:1;
+    font-size:clamp(40px,calc(44px + (var(--study-vv-height) - 350px)*.18),68px);
+    line-height:1.2;max-width:100%;margin:0;text-align:center;
+    overflow-wrap:anywhere;
+  }
+  .studying.keyboard-roomy .unified-card .speaker{
+    grid-column:3;grid-row:1;width:40px;height:40px;min-height:40px;
+    padding:8px;background:transparent;border-color:var(--border);
+  }
+  .studying.keyboard-roomy #audioStatus:not(:empty){grid-column:1/-1}
+  .studying.keyboard-roomy .unified-card .prompt{
+    font-size:11px;letter-spacing:.04em;margin:3px 0 7px;
+  }
+  .studying.keyboard-roomy .editor-row{gap:7px;margin-bottom:9px}
+  .studying.keyboard-roomy .editor{min-height:46px;padding:5px 8px}
+  .studying.keyboard-roomy #umlaut{width:46px;min-height:46px;font-size:23px}
+  .studying.keyboard-roomy #controls{
+    gap:10px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);
+  }
+  .studying.keyboard-roomy .tones{gap:6px}
+  .studying.keyboard-roomy .tone{min-height:44px;border-radius:9px;padding:4px 2px}
+  .studying.keyboard-roomy .tone span{font-size:clamp(15px,4.4vw,19px)}
+  .studying.keyboard-roomy .tools{gap:4px}
+  .studying.keyboard-roomy .tools button{
+    border-color:transparent;background:transparent;color:var(--muted);
+    font-size:11px;min-height:44px;padding:4px 0;
+  }
+  .studying.keyboard-roomy #check{min-height:44px;border-radius:9px;font-size:14px}
+}
+/* Focus fallback without a fixed visual viewport needs a positioned shell. */
+@media(max-width:1024px){
+  .studying.keyboard-roomy:not(.keyboard-viewport) .shell{position:relative;min-height:0}
+}
+
+@media(max-width:1024px){
+  .studying.keyboard-roomy .tone-idle .tone span{font-size:0}
+  .studying.keyboard-roomy .tone-idle .tone span::after{font-size:19px;line-height:1.15}
+  .studying.keyboard-roomy .tone-idle .tone:nth-child(1) span::after{content:"ā"}
+  .studying.keyboard-roomy .tone-idle .tone:nth-child(2) span::after{content:"á"}
+  .studying.keyboard-roomy .tone-idle .tone:nth-child(3) span::after{content:"ǎ"}
+  .studying.keyboard-roomy .tone-idle .tone:nth-child(4) span::after{content:"à"}
+  .studying.keyboard-roomy .tone-idle .tone:nth-child(5) span::after{content:"a"}
+}
