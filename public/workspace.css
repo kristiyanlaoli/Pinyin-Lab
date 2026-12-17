@@ -265,3 +265,37 @@
 @media(max-width:650px){
  .hexa-board .hexa-tile{width:68px!important;height:62px!important;font-size:27px!important}
 }
+
+
+/* Hanzi Hexa v1.1.2 — ten tightly interlocked honeycomb slots */
+.hexa-board{
+ display:block!important;position:relative!important;
+ width:100%!important;max-width:440px!important;min-height:220px!important;
+ height:220px!important;margin:0 auto!important;padding:0!important;
+ overflow:hidden!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 9%,var(--panel)),var(--panel) 72%)!important;
+}
+.hexa-board .hexa-tile{
+ position:absolute!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;
+ border:1px solid hsl(var(--tile-hue) 78% 84% / .95)!important;
+ border-radius:0!important;
+ clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%)!important;
+ background:linear-gradient(145deg,hsl(var(--tile-hue) 94% 82%),hsl(var(--tile-hue) 82% 65%) 55%,hsl(var(--tile-hue) 72% 52%))!important;
+ color:#17202a!important;font-size:clamp(23px,5vw,32px)!important;
+ box-shadow:inset 0 1px 0 #ffffffc9, inset 0 -2px 0 hsl(var(--tile-hue) 58% 40% / .55)!important;
+ text-shadow:0 1px 0 #ffffff70!important;
+ transition:filter .14s ease,transform .14s ease!important;
+}
+.hexa-board .hexa-tile:not(.selected):hover{filter:brightness(1.08)!important;transform:scale(.97)!important}
+.hexa-board .hexa-tile.selected{
+ background:linear-gradient(145deg,#fff2bd,#f3c65e 60%,#d89a37)!important;
+ color:#33220b!important;border-color:#fff0b6!important;
+ box-shadow:inset 0 1px 0 #fff9dc,inset 0 -2px 0 #b77b2a!important;
+ outline:2px solid #e5b44e!important;outline-offset:-3px!important;
+ transform:scale(.94)!important;
+}
+@media(max-width:650px){
+ .hexa-board{max-width:360px!important;min-height:196px!important;height:196px!important}
+ .hexa-board .hexa-tile{font-size:25px!important}
+}

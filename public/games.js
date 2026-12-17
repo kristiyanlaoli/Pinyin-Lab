@@ -8,14 +8,6 @@ function lessonCards(){
  if(typeof filtered!=='function')return [];
  return filtered().filter(c=>String(c.hanzi||'').trim()&&!/[\s，。；、]/.test(String(c.hanzi).trim()));
 }
-function axialPositions(count,cols){
- const out=[];
- for(let i=0;i<count;i++){
-  const row=Math.floor(i/cols),col=i%cols;
-  out.push({x:col*62+(row%2)*31,y:row*54});
- }
- return out;
-}
 function makeGame(){
  if(!$('deck').value||$('book').value==='all'||$('lesson').value==='all')throw Error('Select one specific Deck, Book and Lesson on Overview first.');
  const cards=lessonCards();
@@ -24,59 +16,30 @@ function makeGame(){
   return {hanzi:h,chars:Array.from(h),meaning:c.meaning||'',pinyin:c.pinyin||'',id:String(c.uid||c.id||`${h}-${i}`)};
  }));
  if(!words.length)throw Error('This Lesson has no usable Hanzi vocabulary.');
-
- // A word is a solvable unit, but its individual character tiles are scattered
- // randomly across the shared board. Words are distributed among vertical layers.
- const depthCount=Math.min(4,Math.max(1,Math.ceil(words.length/4)));
- const layers=Array.from({length:depthCount},()=>[]);
- shuffle(words).forEach((word,i)=>layers[i%depthCount].push(word));
- layers.forEach(layer=>shuffle(layer));
-
- const totalTiles=words.reduce((n,w)=>n+w.chars.length,0);
- const cols=Math.max(7,Math.min(13,Math.ceil(Math.sqrt(totalTiles)*1.35)));
- const maxLayerTiles=Math.max(...layers.map(layer=>layer.reduce((n,w)=>n+w.chars.length,0)));
- const rows=Math.ceil(maxLayerTiles/cols);
- const slots=axialPositions(Math.max(maxLayerTiles,1),cols);
- const tiles=[],layerTiles=[];
- let colorIndex=0;
- layers.forEach((layer,depth)=>{
-  const entries=shuffle(layer.flatMap(word=>word.chars.map((ch,index)=>({ch,word,index}))));
-  const positions=shuffle(slots).slice(0,entries.length);
-  const current=[];
-  entries.forEach((entry,i)=>{
-   const pos=positions[i];
-   const tile={
-    id:`tile-${depth}-${i}-${Math.random().toString(36).slice(2,7)}`,
-    char:entry.ch,wordId:entry.word.id,wordIndex:words.findIndex(w=>w.id===entry.word.id),
-    depth,index:entry.index,used:false,selected:false,
-    x:pos.x,y:pos.y,hue:Math.round((colorIndex++*137.508+Math.random()*12)%360)
-   };
-   tiles.push(tile);current.push(tile);
+ if(words.some(w=>w.chars.length>10))throw Error('A vocabulary word is longer than the 10-tile board can hold.');
+ // Ten fixed honeycomb positions. Each position is a vertical stack; only its top tile exists visually.
+ // Words are dealt in randomized rounds. The characters of a round are placed on distinct stacks,
+ // so at least one complete Lesson word is always available to solve.
+ const slots=Array.from({length:10},(_,i)=>({id:i,stack:[]}));
+ const tiles=[];
+ words.forEach((word,wordIndex)=>{
+  const chosen=shuffle(slots.map(s=>s.id)).slice(0,word.chars.length);
+  const charEntries=shuffle(word.chars.map((ch,index)=>({ch,index})));
+  charEntries.forEach((entry,i)=>{
+   const slot=slots[chosen[i]];
+   const tile={id:`tile-${wordIndex}-${i}-${Math.random().toString(36).slice(2,7)}`,
+    char:entry.ch,wordId:word.id,wordIndex,index:entry.index,slot:slot.id,
+    used:false,selected:false,hue:Math.round(Math.random()*359)};
+   slot.stack.push(tile);tiles.push(tile);
   });
-  layerTiles.push(current);
  });
-
- // A lower tile is covered by every higher tile whose hex footprint overlaps it.
- // It becomes visible only when all those covering tiles have been cleared.
- for(let depth=1;depth<layerTiles.length;depth++){
-  const above=layerTiles.slice(0,depth).flat();
-  for(const tile of layerTiles[depth]){
-   const overlaps=above.filter(cover=>Math.hypot(cover.x-tile.x,cover.y-tile.y)<67);
-   const covers=overlaps.length?overlaps:[above.reduce((best,t)=>Math.hypot(t.x-tile.x,t.y-tile.y)<Math.hypot(best.x-tile.x,best.y-tile.y)?t:best,above[0])];
-   tile.coveredBy=covers.map(t=>t.id);
-  }
- }
- const maxX=Math.max(...tiles.map(t=>t.x))+82,maxY=Math.max(...tiles.map(t=>t.y))+76;
- const source=words.flatMap(w=>w.chars).sort().join('');
- if(source!==tiles.map(t=>t.char).sort().join(''))throw Error('Tile integrity check failed.');
- const pileData=layers.map((stack,id)=>({id,stack,tiles:[layerTiles[id]]}));
- return {words,layers,pileData,tiles,width:maxX,height:maxY,selected:[],attemptCounted:false,mistakes:Object.fromEntries(words.map(w=>[w.id,0])),solved:new Set(),scope:`${$('deck').value}|${$('book').value}|${$('lesson').value}`,attempts:0};
+ const scope=`${$('deck').value}|${$('book').value}|${$('lesson').value}`;
+ return {words,slots,tiles,selected:[],attemptCounted:false,
+  mistakes:Object.fromEntries(words.map(w=>[w.id,0])),solved:new Set(),scope,
+  attempts:0,width:0,height:0,finished:false};
 }
-function tileCovered(tile){
- if(tile.used)return false;
- return (tile.coveredBy||[]).some(id=>{const t=state.tiles.find(x=>x.id===id);return t&&!t.used;});
-}
-function available(tile){return !tile.used&&!tileCovered(tile);}
+function tileCovered(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)!==tile;}
+function available(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)===tile;}
 function renderTicker(){
  const box=$('hexaTicker');box.replaceChildren();
  if(!state)return;
@@ -89,7 +52,7 @@ function updateStats(){
  if(!state)return;
  const done=state.solved.size,total=state.words.length,stars=state.words.reduce((n,w)=>n+(state.solved.has(w.id)?Math.max(1,3-Math.min(2,state.mistakes[w.id])):0),0);
  $('hexaSolved').textContent=`${done} / ${total}`;$('hexaStars').textContent=`${stars} / ${total*3}`;
- $('hexaLayer').textContent=`${state.layers.length} layers`;
+ $('hexaLayer').textContent=`${state.slots.filter(s=>s.stack.length).length} / 10 slots`;
  $('hexaMistakes').textContent=String(Object.values(state.mistakes).reduce((a,b)=>a+b,0));
  $('hexaSelected').textContent=state.selected.length?state.selected.map(t=>t.char).join(''):'—';
  $('hexaSelectionHint').textContent=state.selected.length?'Continue in Hanzi order. Click a selected tile again to cancel.':'Choose any exposed vocabulary; only fully uncovered tiles can be selected.';
@@ -97,23 +60,33 @@ function updateStats(){
 function renderBoard(){
  const board=$('hexaBoard');board.replaceChildren();
  if(!state)return;
- board.style.width='100%';board.style.height=`${Math.max(310,state.height+28)}px`;
- board.style.minWidth='0';board.style.setProperty('--hexa-content-width',`${state.width+24}px`);
- // Covered tiles are not rendered at all: no shadow, silhouette, or placeholder.
- // Higher layers naturally sit above lower layers.
- const ordered=state.tiles.filter(t=>!t.used&&available(t)).sort((a,b)=>b.depth-a.depth);
- for(const tile of ordered){
-  const b=document.createElement('button');b.type='button';
+ const compact=board.clientWidth<390;
+ const tw=compact?60:76,th=compact?54:68,px=tw*.75,py=th*.75;
+ const positions=[
+  {x:px*.5,y:0},{x:px*1.5,y:0},{x:px*2.5,y:0},
+  {x:0,y:py},{x:px,y:py},{x:px*2,y:py},{x:px*3,y:py},
+  {x:px*.5,y:py*2},{x:px*1.5,y:py*2},{x:px*2.5,y:py*2}
+ ];
+ const contentW=tw+px*3,contentH=th+py*2;
+ board.style.width='100%';board.style.height=`${Math.max(220,contentH+34)}px`;
+ board.style.minWidth='0';board.style.overflow='hidden';
+ board.style.setProperty('--hexa-content-width',`${contentW}px`);
+ const left=Math.max(0,(board.clientWidth-contentW)/2);
+ const top=Math.max(12,(board.clientHeight-contentH)/2);
+ // Exactly ten top tiles maximum. Buried tiles are not added to the DOM at all.
+ state.slots.forEach((slot,i)=>{
+  const tile=slot.stack.at(-1);
+  if(!tile)return;
+  const pos=positions[i],b=document.createElement('button');b.type='button';
   const selected=state.selected.some(x=>x.id===tile.id);
   b.className='hexa-tile'+(selected?' selected':'');
   b.textContent=tile.char;b.dataset.tile=tile.id;
-  b.style.left=`${tile.x}px`;b.style.top=`${tile.y}px`;
-  b.style.zIndex=String(30-tile.depth);
-  b.style.setProperty('--tile-hue',`${tile.hue}deg`);
+  b.style.left=`${left+pos.x}px`;b.style.top=`${top+pos.y}px`;
+  b.style.width=`${tw}px`;b.style.height=`${th}px`;
+  b.style.zIndex='2';b.style.setProperty('--tile-hue',`${tile.hue}deg`);
   b.setAttribute('aria-label',`Available Hanzi ${tile.char}`);
-  b.addEventListener('click',()=>pick(tile.id));
-  board.append(b);
- }
+  b.addEventListener('click',()=>pick(tile.id));board.append(b);
+ });
  if(!state.tiles.some(t=>!t.used))finish();
 }
 function prefixCandidates(value){return state.words.filter(w=>!state.solved.has(w.id)&&w.hanzi.startsWith(value));}
@@ -145,7 +118,7 @@ function pick(id){
   return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
  });
  if(exact&&!canContinue){
-  state.selected.forEach(t=>t.used=true);
+  state.selected.forEach(t=>{t.used=true;const stack=state.slots[t.slot].stack;if(stack.at(-1)?.id===t.id)stack.pop();});
   state.solved.add(exact.id);state.selected=[];state.attemptCounted=false;
   $('hexaStatus').textContent=`${exact.hanzi} completed.`;
   renderTicker();updateStats();renderBoard();
