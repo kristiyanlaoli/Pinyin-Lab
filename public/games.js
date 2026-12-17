@@ -12,19 +12,9 @@ function axialPositions(count,cols){
  const out=[];
  for(let i=0;i<count;i++){
   const row=Math.floor(i/cols),col=i%cols;
-  out.push({x:col*54+(row%2)*27,y:row*62});
+  out.push({x:col*62+(row%2)*31,y:row*54});
  }
  return out;
-}
-function wordStacks(words){
- // Several independent piles are available from the beginning; prefix-related
- // words never share a pile, avoiding an immediate exact-word/prefix conflict.
- const stacks=[],maxDepth=4;
- for(const word of shuffle(words)){
-  const candidates=stacks.filter(stack=>stack.length<maxDepth&&!stack.some(w=>w.hanzi.startsWith(word.hanzi)||word.hanzi.startsWith(w.hanzi))).sort((a,b)=>a.length-b.length);
-  if(candidates.length)candidates[0].push(word);else stacks.push([word]);
- }
- return stacks;
 }
 function makeGame(){
  if(!$('deck').value||$('book').value==='all'||$('lesson').value==='all')throw Error('Select one specific Deck, Book and Lesson on Overview first.');
@@ -34,49 +24,53 @@ function makeGame(){
   return {hanzi:h,chars:Array.from(h),meaning:c.meaning||'',pinyin:c.pinyin||'',id:String(c.uid||c.id||`${h}-${i}`)};
  }));
  if(!words.length)throw Error('This Lesson has no usable Hanzi vocabulary.');
- const stacks=wordStacks(words);
- const stackCols=Math.max(1,Math.ceil(Math.sqrt(stacks.length)));
- const stackMetrics=stacks.map(stack=>{
-  const maxLen=Math.max(...stack.map(w=>w.chars.length));
-  const wordCols=Math.max(2,Math.min(4,Math.ceil(Math.sqrt(maxLen*1.4))));
-  return {maxLen,wordCols,rows:Math.ceil(maxLen/wordCols)};
- });
- const cellCols=Math.max(...stackMetrics.map(x=>x.wordCols));
- const cellRows=Math.max(...stackMetrics.map(x=>x.rows));
- const groupW=(cellCols-1)*54+82,groupH=(cellRows-1)*62+88;
- const tiles=[],pileData=[];
- stacks.forEach((stack,si)=>{
-  const {maxLen,wordCols}=stackMetrics[si];
-  const localPos=axialPositions(maxLen,wordCols);
-  const groupCol=si%stackCols,groupRow=Math.floor(si/stackCols);
-  const originX=groupCol*(groupW+30),originY=groupRow*(groupH+36);
-  const stackTiles=[];
-  stack.forEach((word,depth)=>{
-   const level=[];
-   word.chars.forEach((ch,index)=>{
-    const pos=localPos[index];
-    const tile={id:`t${si}-${depth}-${index}`,char:ch,wordId:word.id,wordIndex:words.findIndex(w=>w.id===word.id),depth,stack:si,index,used:false,selected:false,x:originX+pos.x+depth*5,y:originY+pos.y+depth*5};
-    tiles.push(tile);level.push(tile);
-   });
-   stackTiles.push(level);
+
+ // A word is a solvable unit, but its individual character tiles are scattered
+ // randomly across the shared board. Words are distributed among vertical layers.
+ const depthCount=Math.min(4,Math.max(1,Math.ceil(words.length/4)));
+ const layers=Array.from({length:depthCount},()=>[]);
+ shuffle(words).forEach((word,i)=>layers[i%depthCount].push(word));
+ layers.forEach(layer=>shuffle(layer));
+
+ const totalTiles=words.reduce((n,w)=>n+w.chars.length,0);
+ const cols=Math.max(7,Math.min(13,Math.ceil(Math.sqrt(totalTiles)*1.35)));
+ const maxLayerTiles=Math.max(...layers.map(layer=>layer.reduce((n,w)=>n+w.chars.length,0)));
+ const rows=Math.ceil(maxLayerTiles/cols);
+ const slots=axialPositions(Math.max(maxLayerTiles,1),cols);
+ const tiles=[],layerTiles=[];
+ let colorIndex=0;
+ layers.forEach((layer,depth)=>{
+  const entries=shuffle(layer.flatMap(word=>word.chars.map((ch,index)=>({ch,word,index}))));
+  const positions=shuffle(slots).slice(0,entries.length);
+  const current=[];
+  entries.forEach((entry,i)=>{
+   const pos=positions[i];
+   const tile={
+    id:`tile-${depth}-${i}-${Math.random().toString(36).slice(2,7)}`,
+    char:entry.ch,wordId:entry.word.id,wordIndex:words.findIndex(w=>w.id===entry.word.id),
+    depth,index:entry.index,used:false,selected:false,
+    x:pos.x,y:pos.y,hue:Math.round((colorIndex++*137.508+Math.random()*12)%360)
+   };
+   tiles.push(tile);current.push(tile);
   });
-  // Each lower tile is covered by the nearest tile in the immediately higher layer.
-  // This is an individual overlap relationship, not a whole-layer lock.
-  for(let depth=1;depth<stackTiles.length;depth++){
-   const above=stackTiles[depth-1],below=stackTiles[depth];
-   for(const tile of below){
-    const overlaps=above.filter(cover=>Math.hypot(cover.x-tile.x,cover.y-tile.y)<64);
-    // At least the tile directly above overlaps; neighboring hexagons may
-    // also cover it, so it opens only after every overlapping cover is gone.
-    tile.coveredBy=(overlaps.length?overlaps:[above.reduce((best,t)=>Math.hypot(t.x-tile.x,t.y-tile.y)<Math.hypot(best.x-tile.x,best.y-tile.y)?t:best,above[0])]).map(t=>t.id);
-   }
-  }
-  pileData.push({id:si,stack,tiles:stackTiles});
+  layerTiles.push(current);
  });
- const maxX=Math.max(...tiles.map(t=>t.x))+76,maxY=Math.max(...tiles.map(t=>t.y))+82;
+
+ // A lower tile is covered by every higher tile whose hex footprint overlaps it.
+ // It becomes visible only when all those covering tiles have been cleared.
+ for(let depth=1;depth<layerTiles.length;depth++){
+  const above=layerTiles.slice(0,depth).flat();
+  for(const tile of layerTiles[depth]){
+   const overlaps=above.filter(cover=>Math.hypot(cover.x-tile.x,cover.y-tile.y)<67);
+   const covers=overlaps.length?overlaps:[above.reduce((best,t)=>Math.hypot(t.x-tile.x,t.y-tile.y)<Math.hypot(best.x-tile.x,best.y-tile.y)?t:best,above[0])];
+   tile.coveredBy=covers.map(t=>t.id);
+  }
+ }
+ const maxX=Math.max(...tiles.map(t=>t.x))+82,maxY=Math.max(...tiles.map(t=>t.y))+76;
  const source=words.flatMap(w=>w.chars).sort().join('');
  if(source!==tiles.map(t=>t.char).sort().join(''))throw Error('Tile integrity check failed.');
- return {words,stacks,pileData,tiles,width:maxX,height:maxY,selected:[],attemptCounted:false,mistakes:Object.fromEntries(words.map(w=>[w.id,0])),solved:new Set(),scope:`${$('deck').value}|${$('book').value}|${$('lesson').value}`,attempts:0};
+ const pileData=layers.map((stack,id)=>({id,stack,tiles:[layerTiles[id]]}));
+ return {words,layers,pileData,tiles,width:maxX,height:maxY,selected:[],attemptCounted:false,mistakes:Object.fromEntries(words.map(w=>[w.id,0])),solved:new Set(),scope:`${$('deck').value}|${$('book').value}|${$('lesson').value}`,attempts:0};
 }
 function tileCovered(tile){
  if(tile.used)return false;
@@ -95,7 +89,7 @@ function updateStats(){
  if(!state)return;
  const done=state.solved.size,total=state.words.length,stars=state.words.reduce((n,w)=>n+(state.solved.has(w.id)?Math.max(1,3-Math.min(2,state.mistakes[w.id])):0),0);
  $('hexaSolved').textContent=`${done} / ${total}`;$('hexaStars').textContent=`${stars} / ${total*3}`;
- const depths=state.pileData.map(p=>p.stack.length);$('hexaLayer').textContent=`${Math.max(0,...depths)} piles`;
+ $('hexaLayer').textContent=`${state.layers.length} layers`;
  $('hexaMistakes').textContent=String(Object.values(state.mistakes).reduce((a,b)=>a+b,0));
  $('hexaSelected').textContent=state.selected.length?state.selected.map(t=>t.char).join(''):'—';
  $('hexaSelectionHint').textContent=state.selected.length?'Continue in Hanzi order. Click a selected tile again to cancel.':'Choose any exposed vocabulary; only fully uncovered tiles can be selected.';
@@ -103,19 +97,21 @@ function updateStats(){
 function renderBoard(){
  const board=$('hexaBoard');board.replaceChildren();
  if(!state)return;
- board.style.width='100%';board.style.height=`${Math.max(310,state.height+30)}px`;
- board.style.minWidth='0';board.style.setProperty('--hexa-content-width',`${state.width+28}px`);
- // Lower tiles are rendered first; higher tiles overlap them physically.
- const ordered=state.tiles.filter(t=>!t.used).sort((a,b)=>b.depth-a.depth);
+ board.style.width='100%';board.style.height=`${Math.max(310,state.height+28)}px`;
+ board.style.minWidth='0';board.style.setProperty('--hexa-content-width',`${state.width+24}px`);
+ // Covered tiles are not rendered at all: no shadow, silhouette, or placeholder.
+ // Higher layers naturally sit above lower layers.
+ const ordered=state.tiles.filter(t=>!t.used&&available(t)).sort((a,b)=>b.depth-a.depth);
  for(const tile of ordered){
   const b=document.createElement('button');b.type='button';
-  const blocked=!available(tile);
-  b.className='hexa-tile'+(blocked?' covered':'')+(state.selected.some(x=>x.id===tile.id)?' selected':'');
+  const selected=state.selected.some(x=>x.id===tile.id);
+  b.className='hexa-tile'+(selected?' selected':'');
   b.textContent=tile.char;b.dataset.tile=tile.id;
-  b.style.left=`${tile.x}px`;b.style.top=`${tile.y}px`;b.style.zIndex=String(20-tile.depth);
-  b.setAttribute('aria-label',blocked?`Covered Hanzi tile ${tile.char}`:`Available Hanzi ${tile.char}`);
-  b.disabled=blocked;
-  if(!blocked)b.addEventListener('click',()=>pick(tile.id));
+  b.style.left=`${tile.x}px`;b.style.top=`${tile.y}px`;
+  b.style.zIndex=String(30-tile.depth);
+  b.style.setProperty('--tile-hue',`${tile.hue}deg`);
+  b.setAttribute('aria-label',`Available Hanzi ${tile.char}`);
+  b.addEventListener('click',()=>pick(tile.id));
   board.append(b);
  }
  if(!state.tiles.some(t=>!t.used))finish();

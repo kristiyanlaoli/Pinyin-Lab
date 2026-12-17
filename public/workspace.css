@@ -239,3 +239,29 @@
  .hexa-bottom{padding:11px 13px}
 }
 @media(prefers-reduced-motion:reduce){.hexa-ticker,.hexa-board .hexa-tile{animation:none!important;transition:none!important}}
+
+
+/* Hanzi Hexa v1.1.1 — randomized shared layers */
+.hexa-board{overflow:auto!important;position:relative!important}
+.hexa-board .hexa-tile{
+ width:76px!important;height:68px!important;
+ background:
+  linear-gradient(145deg,hsl(var(--tile-hue) 92% 76% / .98),hsl(var(--tile-hue) 74% 52% / .98) 58%,hsl(var(--tile-hue) 70% 39% / .98))!important;
+ border:1px solid hsl(var(--tile-hue) 88% 82% / .9)!important;
+ color:#171923!important;
+ box-shadow:0 4px 0 hsl(var(--tile-hue) 58% 28% / .95),0 8px 14px #0005,inset 0 2px 0 #ffffffa8!important;
+ text-shadow:0 1px 0 #ffffff66;
+}
+.hexa-board .hexa-tile:not(.covered):hover{
+ filter:brightness(1.1) saturate(1.08)!important;
+ transform:translateY(-3px) scale(1.025)!important;
+}
+.hexa-board .hexa-tile.selected{
+ background:linear-gradient(145deg,#fff1b8,#f2bd50 58%,#c98a2f)!important;
+ border-color:#ffe4a0!important;color:#35220a!important;
+ box-shadow:0 3px 0 #98641f,0 12px 24px #b57a2d66,inset 0 2px 0 #fff8d9!important;
+ outline:2px solid #f3ca78;outline-offset:1px;
+}
+@media(max-width:650px){
+ .hexa-board .hexa-tile{width:68px!important;height:62px!important;font-size:27px!important}
+}
