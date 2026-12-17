@@ -12,7 +12,7 @@ function modeCards(list,stats=progressData?.mistakes||new Map()){return mode()==
 function refreshCount(){const list=filtered(),n=list.length,m=mode();$('dailySettings').hidden=m!=='daily';$('mistakeSettings').hidden=m!=='mistake';$('deckStatus').textContent=activeDeck?`${n.toLocaleString()} matching cards · ${activeDeck.count.toLocaleString()} in deck · ${activeDeck.noaudio} without audio · ${activeDeck.invalid} skipped`: 'Import an Anki .apkg or portable .pldeck file.';
  $('orderFrequent').hidden=m!=='mistake';if(m!=='mistake'&&$('order').value==='frequent')$('order').value='ordered';
  if(!progressData||progressBusy||!activeDeck){$('start').disabled=true;$('start').textContent='Start '+StudyModes.labels[m].toLowerCase();for(const id of ['newCount','learningCount','dueCount'])$(id).textContent='—';$('srsInfo').textContent=progressError|| (activeDeck?'Loading local progress…':'');return;}
- const q=FSRS.queue(list,progressData.states,progressData.usage,limits());$('newCount').textContent=q.fresh.length;$('learningCount').textContent=q.learning.length;$('dueCount').textContent=q.due.length;
+ const q=FSRS.queue(list,progressData.states,progressData.usage,limits());const extraRemaining=Math.max(0,(q.totalNew||0)-(progressData.usage?.new||0));const extraPanel=$('extraNewPanel');if(extraPanel){extraPanel.hidden=!(m==='daily'&&q.fresh.length===0&&extraRemaining>0);$('extraNewRemaining').textContent=extraRemaining.toLocaleString()+' new cards available';$('extraNewCount').max=String(extraRemaining);$('extraNewCount').value=String(Math.min(extraRemaining,Math.max(1,Number($('extraNewCount').value)||10)));} $('newCount').textContent=q.fresh.length;$('learningCount').textContent=q.learning.length;$('dueCount').textContent=q.due.length;
  const missed=StudyModes.mistakes(list,progressData.mistakes).length;const available=m==='daily'?q.fresh.length+q.learning.length+q.due.length:modeCards(list).length;const max=$('limit').value==='all'?available:Math.min(available,Number($('limit').value));$('start').disabled=!max;$('start').textContent=`Start ${StudyModes.labels[m].toLowerCase()} · ${max} ${max===1?'card':'cards'}`;
  let info;if(m==='daily'){info=`Today: ${progressData.usage.new} new · ${progressData.usage.review} reviews`;if(q.fresh.length<q.totalNew||q.due.length<q.totalDue)info+=' · Daily limit reached for some cards';if(q.next)info+=' · Next scheduled: '+new Date(q.next).toLocaleString();}else if(m==='free'){info=`${n} available · No change to FSRS or daily limits.`;}else{info=available?`${available} matching previously missed cards (${missed} total in selection) · No change to FSRS.`:'No matching mistakes yet. Complete a review or free practice first, or change the filter.';}$('srsInfo').textContent=info;}
 async function refreshProgress(){const key=activeDeck?.key,epoch=deckEpoch;if(!key)return false;progressBusy=true;progressError=null;refreshCount();try{const d=await Progress.read(key);if(epoch!==deckEpoch)return false;progressData=d;return true;}catch(e){if(epoch===deckEpoch){progressData=null;progressError='Local progress unavailable: '+e.message;}return false;}finally{if(epoch===deckEpoch){progressBusy=false;refreshCount();}}}
@@ -21,7 +21,27 @@ async function refreshDecks(preferred){const d=await request('/api/decks');deckL
 function selectSession(){if(!progressData)return [];let list=filtered().slice();const m=mode(),order=$('order').value;if(order==='random')list=StudyModes.shuffle(list);let result;if(m==='daily'){const q=FSRS.queue(list,progressData.states,progressData.usage,limits());result=[...q.learning,...q.due,...q.fresh];}else result=modeCards(list);return $('limit').value==='all'?result:result.slice(0,Number($('limit').value));}
 let starting=false;
 async function beginSession(){if(starting||saving)return;if(typeof Cloud!=='undefined'&&Cloud.busy()){alert('Cloud sync is running. Try again when it finishes.');return;}starting=true;const epoch=deckEpoch;try{if(!await refreshProgress()||epoch!==deckEpoch)return;const selected=selectSession();if(selected.length){if(Session.read()){if(!confirm('Start a new session and discard the paused session? Completed reviews stay saved.'))return;Session.clear();}CARDS=selected;sessionMode=mode();start();}}finally{starting=false;if($('study').hidden)refreshResume();}}
-$('deck').onchange=loadDeck;$('book').onchange=refreshLessons;$('lesson').onchange=refreshCount;$('limit').onchange=refreshCount;$('newLimit').onchange=saveLimits;$('reviewLimit').onchange=saveLimits;$('order').onchange=refreshCount;$('mistakeFilter').onchange=refreshCount;$('mode').onchange=()=>{if(mode()==='mistake')$('order').value='frequent';refreshCount();};
+async function beginExtraNewCards(){
+ if(starting||saving||mode()!=='daily')return;
+ if(typeof Cloud!=='undefined'&&Cloud.busy()){alert('Cloud sync is running. Try again when it finishes.');return;}
+ const count=Math.max(1,Math.min(5000,Math.floor(Number($('extraNewCount').value)||1)));
+ starting=true;$('extraNewStart').disabled=true;$('extraNewStatus').textContent='Preparing extra cards…';
+ const epoch=deckEpoch;
+ try{
+  if(!await refreshProgress()||epoch!==deckEpoch)return;
+  const list=filtered(),base=limits(),raised={...base,new:Math.min(5000,base.new+count)};
+  const q=FSRS.queue(list,progressData.states,progressData.usage,raised);
+  const queue=q.fresh.slice(0,count);
+  if(!queue.length){$('extraNewStatus').textContent='No new cards remain in this deck.';return;}
+  if(Session.read()){
+   if(!confirm('Start extra learning and discard the paused session? Completed reviews stay saved.'))return;
+   Session.clear();
+  }
+  CARDS=queue;sessionMode='daily';$('mode').value='daily';start();
+ }catch(e){$('extraNewStatus').textContent='Unable to start: '+e.message;}
+ finally{starting=false;$('extraNewStart').disabled=false;if($('study').hidden)refreshResume();}
+}
+$('deck').onchange=loadDeck;$('book').onchange=refreshLessons;$('lesson').onchange=refreshCount;$('limit').onchange=refreshCount;$('newLimit').onchange=saveLimits;$('reviewLimit').onchange=saveLimits;$('extraNewPlus').onclick=()=>{const el=$('extraNewCount');el.value=String(Math.min(Number(el.max)||5000,(Number(el.value)||0)+1));};$('extraNewMinus').onclick=()=>{const el=$('extraNewCount');el.value=String(Math.max(1,(Number(el.value)||1)-1));};$('extraNewCount').onchange=()=>{const el=$('extraNewCount');el.value=String(Math.max(1,Math.min(Number(el.max)||5000,Math.floor(Number(el.value)||1))));};$('extraNewStart').onclick=beginExtraNewCards;$('order').onchange=refreshCount;$('mistakeFilter').onchange=refreshCount;$('mode').onchange=()=>{if(mode()==='mistake')$('order').value='frequent';refreshCount();};
 setInterval(()=>{if(!$('welcome').hidden&&!progressBusy&&activeDeck&&fullDeck.length)refreshProgress();},15000);
 $('deleteDeck').onclick=async()=>{if(!activeDeck||WebDecks.isPublic(activeDeck.key)||!confirm('Delete this device’s copy of the deck? Your review history stays saved.'))return;try{await request('/api/delete',{key:activeDeck.key});await refreshDecks();}catch(e){$('deckStatus').textContent=e.message;}};
 $('toggleImport').onclick=()=>{$('importPanel').hidden=!$('importPanel').hidden;};
