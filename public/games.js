@@ -129,18 +129,30 @@ function pick(id){
   }
   updateStats();return;
  }
+ // A tile has a hidden source-word identity. Requiring one complete word's
+ // own tiles in Hanzi order prevents a correct-looking combination from
+ // stealing characters needed by another vocabulary item.
+ const selectedWordId=state.selected[0]?.wordId;
+ const sameSource=state.selected.every(t=>t.wordId===selectedWordId);
+ const orderedSource=sameSource&&state.selected.every((t,i)=>t.index===i);
  const exact=candidates.find(w=>w.hanzi===value&&!state.solved.has(w.id));
+ const exactOwned=exact&&orderedSource&&selectedWordId===exact.id;
  const longer=candidates.filter(w=>w.hanzi.length>value.length);
+ // Prefix waiting is only allowed when the current selection is genuinely
+ // the prefix tiles of that longer word. Never let an unrelated exposed tile
+ // block completion of a shorter word.
  const canContinue=longer.some(w=>{
-  const next=w.chars[value.length];
-  return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
+  if(!orderedSource||selectedWordId!==w.id)return false;
+  const nextIndex=value.length;
+  return state.tiles.some(t=>!t.used&&t.wordId===w.id&&t.index===nextIndex&&
+    t.char===w.chars[nextIndex]&&available(t)&&!state.selected.some(x=>x.id===t.id));
  });
- if(exact&&!canContinue){
+ if(exactOwned){
   state.selected.forEach(t=>{
    t.used=true;
    const stack=state.slots[t.slot].stack;
    if(stack.at(-1)?.id===t.id)stack.pop();
-   // The next real tile in this exact position is exposed immediately.
+   // Reveal the next real tile in each vacated position immediately.
   });
   state.solved.add(exact.id);state.selected=[];state.attemptCounted=false;
   $('hexaStatus').textContent=`${exact.hanzi} completed.`;
@@ -148,7 +160,16 @@ function pick(id){
   if(!state.tiles.some(t=>!t.used))finish();
   return;
  }
- if(exact&&canContinue)$('hexaStatus').textContent=`${value} is also the beginning of a longer Lesson word. Continue if you intend the longer word, or cancel to keep the shorter one.`;
+ if(exact&&!exactOwned&&!canContinue){
+  if(!state.attemptCounted){
+   const owner=state.words.find(w=>w.id===selectedWordId);
+   if(owner)state.mistakes[owner.id]++;
+   state.attempts++;state.attemptCounted=true;
+  }
+  $('hexaStatus').textContent='These tiles do not belong to the same vocabulary word. Click selected tiles to cancel.';
+  updateStats();return;
+ }
+ if(exact&&canContinue)$('hexaStatus').textContent=`${value} is also the beginning of a longer Lesson word. Continue in Hanzi order, or cancel to finish the shorter word.`;
 }
 function finish(){
  if(!state||state.finished)return;state.finished=true;
