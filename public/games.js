@@ -32,18 +32,16 @@ function makeGame(){
  if(batch.length)batches.push(batch);
  const slots=Array.from({length:10},(_,i)=>({id:i,stack:[]}));
  const tiles=[];
- // Build from the last batch backwards so batch 0 is the visible top.
+ // Build from the last batch backwards. Each batch uses distinct positions,
+ // but there are NO artificial blocker tiles: a position always reveals its
+ // next real tile as soon as the tile above it is solved and removed.
  for(let bi=batches.length-1;bi>=0;bi--){
   const batchWords=batches[bi];
-  // Invisible blockers preserve a true 10-position layer: deeper tiles never
-  // peek through empty positions in the current batch.
-  slots.forEach(slot=>slot.stack.push({id:`block-${bi}-${slot.id}`,blocker:true,slot:slot.id}));
   const availableSlots=shuffle(slots.map(s=>s.id));
   let cursor=0;
   for(const word of batchWords){
    const wordSlots=availableSlots.slice(cursor,cursor+word.chars.length);cursor+=word.chars.length;
    const entries=shuffle(word.chars.map((ch,index)=>({ch,index})));
-   // Keep tile.index as the true Hanzi order; visual positions are randomized.
    entries.forEach((entry,i)=>{
     const slot=slots[wordSlots[i]];
     const tile={id:`tile-${word.id}-${entry.index}-${Math.random().toString(36).slice(2,7)}`,
@@ -72,7 +70,7 @@ function updateStats(){
  if(!state)return;
  const done=state.solved.size,total=state.words.length,stars=state.words.reduce((n,w)=>n+(state.solved.has(w.id)?Math.max(1,3-Math.min(2,state.mistakes[w.id])):0),0);
  $('hexaSolved').textContent=`${done} / ${total}`;$('hexaStars').textContent=`${stars} / ${total*3}`;
- $('hexaLayer').textContent=`${state.slots.filter(s=>{const t=s.stack.at(-1);return t&&!t.blocker;}).length} / 10 slots`;
+ $('hexaLayer').textContent=`${state.slots.filter(s=>s.stack.length).length} / 10 slots`;
  $('hexaMistakes').textContent=String(Object.values(state.mistakes).reduce((a,b)=>a+b,0));
  $('hexaSelected').textContent=state.selected.length?state.selected.map(t=>t.char).join(''):'—';
  $('hexaSelectionHint').textContent=state.selected.length?'Continue in Hanzi order. Click a selected tile again to cancel.':'Choose any exposed vocabulary; only fully uncovered tiles can be selected.';
@@ -96,7 +94,7 @@ function renderBoard(){
  // Exactly ten top tiles maximum. Buried tiles are not added to the DOM at all.
  state.slots.forEach((slot,i)=>{
   const tile=slot.stack.at(-1);
-  if(!tile||tile.blocker)return;
+  if(!tile)return;
   const pos=positions[i],b=document.createElement('button');b.type='button';
   const selected=state.selected.some(x=>x.id===tile.id);
   b.className='hexa-tile'+(selected?' selected':'');
@@ -109,17 +107,15 @@ function renderBoard(){
  });
  if(!state.tiles.some(t=>!t.used))finish();
 }
-function prefixCandidates(value,wordId){return state.words.filter(w=>w.id===wordId&&!state.solved.has(w.id)&&w.hanzi.startsWith(value));}
+function prefixCandidates(value){return state.words.filter(w=>!state.solved.has(w.id)&&w.hanzi.startsWith(value));}
 function pick(id){
  if(!state)return;
  const tile=state.tiles.find(t=>t.id===id);if(!tile||!available(tile))return;
  const at=state.selected.findIndex(t=>t.id===id);
  if(at>=0){state.selected.splice(at,1);state.attemptCounted=false;renderBoard();updateStats();return;}
  state.selected.push(tile);renderBoard();updateStats();
- const wordId=state.selected[0]?.wordId;
- const sameWord=state.selected.every(t=>t.wordId===wordId);
  const value=state.selected.map(t=>t.char).join('');
- const candidates=sameWord?prefixCandidates(value,wordId):[];
+ const candidates=prefixCandidates(value);
  if(!candidates.length){
   const completeLength=state.words.some(w=>w.chars.length===state.selected.length);
   const beyondMaximum=state.selected.length>Math.max(...state.words.map(w=>w.chars.length));
@@ -140,12 +136,13 @@ function pick(id){
   return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
  });
  if(exact&&!canContinue){
-  state.selected.forEach(t=>{t.used=true;const stack=state.slots[t.slot].stack;if(stack.at(-1)?.id===t.id)stack.pop();});
+  state.selected.forEach(t=>{
+   t.used=true;
+   const stack=state.slots[t.slot].stack;
+   if(stack.at(-1)?.id===t.id)stack.pop();
+   // The next real tile in this exact position is exposed immediately.
+  });
   state.solved.add(exact.id);state.selected=[];state.attemptCounted=false;
-  const currentBatch=state.batches.find(ids=>ids.includes(exact.id));
-  if(currentBatch&&currentBatch.every(id=>state.solved.has(id))){
-   state.slots.forEach(slot=>{if(slot.stack.at(-1)?.blocker)slot.stack.pop();});
-  }
   $('hexaStatus').textContent=`${exact.hanzi} completed.`;
   renderTicker();updateStats();renderBoard();
   if(!state.tiles.some(t=>!t.used))finish();
