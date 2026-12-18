@@ -17,44 +17,61 @@ function makeGame(){
  }));
  if(!words.length)throw Error('This Lesson has no usable Hanzi vocabulary.');
  if(words.some(w=>w.chars.length>10))throw Error('A vocabulary word is longer than 10 Hanzi. The current 10-slot board cannot expose all its characters at once.');
- // Solvability is guaranteed by construction, not by repeatedly shuffling and hoping.
- // A batch contains whole words whose combined tile count is <= 10. Every tile
- // in the active batch is exposed simultaneously, so those words can be solved
- // in any order. A word never spans batches.
+ const tiles=words.flatMap((w,wi)=>w.chars.map((ch,index)=>({
+  id:`tile-${wi}-${index}-${Math.random().toString(36).slice(2,7)}`,
+  char:ch,wordId:null,wordIndex:null,index:null,slot:null,used:false,selected:false,
+  hue:Math.round(Math.random()*359)
+ })));
+ const scope=`${$('deck').value}|${$('book').value}|${$('lesson').value}`;
+ const game={words,slots:Array.from({length:10},(_,i)=>({id:i,stack:[]})),tiles,
+  selected:[],attemptCounted:false,mistakes:Object.fromEntries(words.map(w=>[w.id,0])),
+  solved:new Set(),scope,attempts:0,width:0,height:0,finished:false,batches:[]};
+ state=game;
+ rebuildStacks();
+ return game;
+}
+// Rebuild the remaining puzzle after every solved word. The next batch is
+// placed entirely on top (one tile per slot); every later tile is buried below
+// those active tiles. Thus every exposed tile belongs to the active batch,
+// and any matching duplicate Hanzi in that batch is interchangeable.
+function rebuildStacks(){
+ const remaining=state.words.filter(w=>!state.solved.has(w.id));
+ state.slots.forEach(s=>s.stack=[]);
+ if(!remaining.length){state.batches=[];return;}
+ const ordered=remaining.slice().sort((a,b)=>b.chars.length-a.chars.length);
  const batches=[];let batch=[],count=0;
- // Long words first reduces visual ambiguity and avoids burying long targets
- // behind their shorter prefixes. Word order within each batch remains shuffled.
- const ordered=words.slice().sort((a,b)=>b.chars.length-a.chars.length);
- for(const word of ordered){
-  if(count+word.chars.length>10){batches.push(batch);batch=[];count=0;}
-  batch.push(word);count+=word.chars.length;
+ for(const w of ordered){
+  if(count+w.chars.length>10){batches.push(batch);batch=[];count=0;}
+  batch.push(w);count+=w.chars.length;
  }
  if(batch.length)batches.push(batch);
- const slots=Array.from({length:10},(_,i)=>({id:i,stack:[]}));
- const tiles=[];
- // Build from the last batch backwards. Each batch uses distinct positions,
- // but there are NO artificial blocker tiles: a position always reveals its
- // next real tile as soon as the tile above it is solved and removed.
- for(let bi=batches.length-1;bi>=0;bi--){
-  const batchWords=batches[bi];
-  const availableSlots=shuffle(slots.map(s=>s.id));
-  let cursor=0;
-  for(const word of batchWords){
-   const wordSlots=availableSlots.slice(cursor,cursor+word.chars.length);cursor+=word.chars.length;
-   const entries=shuffle(word.chars.map((ch,index)=>({ch,index})));
-   entries.forEach((entry,i)=>{
-    const slot=slots[wordSlots[i]];
-    const tile={id:`tile-${word.id}-${entry.index}-${Math.random().toString(36).slice(2,7)}`,
-     char:entry.ch,wordId:word.id,wordIndex:words.indexOf(word),index:entry.index,slot:slot.id,
-     used:false,selected:false,hue:Math.round(Math.random()*359)};
-    slot.stack.push(tile);tiles.push(tile);
-   });
+ const pools=new Map();
+ for(const t of state.tiles.filter(t=>!t.used)){
+  if(!pools.has(t.char))pools.set(t.char,[]);
+  pools.get(t.char).push(t);
+ }
+ for(const list of pools.values())shuffle(list).forEach((t,i)=>list[i]=t);
+ const assigned=[];
+ for(const group of batches){
+  for(const w of group)for(let i=0;i<w.chars.length;i++){
+   const pool=pools.get(w.chars[i]);
+   if(!pool||!pool.length)throw Error('Tile/word character invariant failed. Please restart this puzzle.');
+   const t=pool.pop();
+   t.wordId=w.id;t.wordIndex=state.words.indexOf(w);t.index=i;
+   assigned.push({tile:t,batch:group});
   }
  }
- const scope=`${$('deck').value}|${$('book').value}|${$('lesson').value}`;
- return {words,slots,tiles,selected:[],attemptCounted:false,
-  mistakes:Object.fromEntries(words.map(w=>[w.id,0])),solved:new Set(),scope,
-  attempts:0,width:0,height:0,finished:false,batches:batches.map(b=>b.map(w=>w.id))};
+ if([...pools.values()].some(p=>p.length))throw Error('Unexpected extra Hanzi tiles. Please restart this puzzle.');
+ // Active batch uses distinct top slots. All future tiles are stacked beneath
+ // those tops, so no future-batch tile can be selected prematurely.
+ const active=batches[0],activeAssignments=assigned.filter(x=>active.includes(x.batch[0]) && x.batch===active);
+ const activeTiles=activeAssignments.map(x=>x.tile);
+ activeTiles.forEach((t,i)=>{t.slot=i;state.slots[i].stack.push(t);});
+ const lower=assigned.filter(x=>!active.includes(x.batch[0]) || x.batch!==active).map(x=>x.tile);
+ lower.forEach((t,i)=>{
+  const slot=i%activeTiles.length;t.slot=slot;state.slots[slot].stack.push(t);
+ });
+ state.batches=batches.map(g=>g.map(w=>w.id));
 }
 function tileCovered(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)!==tile;}
 function available(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)===tile;}
@@ -107,9 +124,18 @@ function renderBoard(){
  });
  if(!state.tiles.some(t=>!t.used))finish();
 }
-function prefixCandidates(value){return state.words.filter(w=>!state.solved.has(w.id)&&w.hanzi.startsWith(value));}
+function activeWords(){
+ // A word is eligible when every one of its still-required character obligations
+ // is represented by a remaining tile. Obligations are reassigned after each solve.
+ return state.words.filter(w=>!state.solved.has(w.id));
+}
+function activeBatchWords(){
+ const ids=new Set(state.batches[0]||[]);
+ return state.words.filter(w=>ids.has(w.id)&&!state.solved.has(w.id));
+}
+function prefixCandidates(value){return activeBatchWords().filter(w=>w.hanzi.startsWith(value));}
 function pick(id){
- if(!state)return;
+ if(!state||state.finished)return;
  const tile=state.tiles.find(t=>t.id===id);if(!tile||!available(tile))return;
  const at=state.selected.findIndex(t=>t.id===id);
  if(at>=0){state.selected.splice(at,1);state.attemptCounted=false;renderBoard();updateStats();return;}
@@ -117,59 +143,35 @@ function pick(id){
  const value=state.selected.map(t=>t.char).join('');
  const candidates=prefixCandidates(value);
  if(!candidates.length){
-  const completeLength=state.words.some(w=>w.chars.length===state.selected.length);
-  const beyondMaximum=state.selected.length>Math.max(...state.words.map(w=>w.chars.length));
+  const active=activeBatchWords();
+  const completeLength=active.some(w=>w.chars.length===state.selected.length);
+  const beyondMaximum=state.selected.length>Math.max(...active.map(w=>w.chars.length));
   if((completeLength||beyondMaximum)&&!state.attemptCounted){
    const owner=state.words.find(w=>w.id===state.selected[0]?.wordId);
    if(owner)state.mistakes[owner.id]++;
    state.attempts++;state.attemptCounted=true;
    $('hexaStatus').textContent=`${value} is not in this Lesson. Click selected tiles to cancel.`;
-  }else{
-   $('hexaStatus').textContent='This sequence is not a vocabulary prefix. Continue or cancel your selected tiles.';
-  }
+  }else $('hexaStatus').textContent='This sequence is not a vocabulary prefix. Continue or cancel your selected tiles.';
   updateStats();return;
  }
- // A tile has a hidden source-word identity. Requiring one complete word's
- // own tiles in Hanzi order prevents a correct-looking combination from
- // stealing characters needed by another vocabulary item.
- const selectedWordId=state.selected[0]?.wordId;
- const sameSource=state.selected.every(t=>t.wordId===selectedWordId);
- const orderedSource=sameSource&&state.selected.every((t,i)=>t.index===i);
- const exact=candidates.find(w=>w.hanzi===value&&!state.solved.has(w.id));
- const exactOwned=exact&&orderedSource&&selectedWordId===exact.id;
+ const exact=candidates.find(w=>w.hanzi===value);
  const longer=candidates.filter(w=>w.hanzi.length>value.length);
- // Prefix waiting is only allowed when the current selection is genuinely
- // the prefix tiles of that longer word. Never let an unrelated exposed tile
- // block completion of a shorter word.
  const canContinue=longer.some(w=>{
-  if(!orderedSource||selectedWordId!==w.id)return false;
-  const nextIndex=value.length;
-  return state.tiles.some(t=>!t.used&&t.wordId===w.id&&t.index===nextIndex&&
-    t.char===w.chars[nextIndex]&&available(t)&&!state.selected.some(x=>x.id===t.id));
+  const next=w.chars[value.length];
+  return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
  });
- if(exactOwned){
-  state.selected.forEach(t=>{
-   t.used=true;
-   const stack=state.slots[t.slot].stack;
-   if(stack.at(-1)?.id===t.id)stack.pop();
-   // Reveal the next real tile in each vacated position immediately.
-  });
-  state.solved.add(exact.id);state.selected=[];state.attemptCounted=false;
+ if(exact&&!canContinue){
+  state.selected.forEach(t=>{t.used=true;t.selected=false;});
+  state.solved.add(exact.id);
+  state.selected=[];state.attemptCounted=false;
+  try{rebuildStacks();}
+  catch(e){$('hexaStatus').textContent=e.message;return;}
   $('hexaStatus').textContent=`${exact.hanzi} completed.`;
   renderTicker();updateStats();renderBoard();
   if(!state.tiles.some(t=>!t.used))finish();
   return;
  }
- if(exact&&!exactOwned&&!canContinue){
-  if(!state.attemptCounted){
-   const owner=state.words.find(w=>w.id===selectedWordId);
-   if(owner)state.mistakes[owner.id]++;
-   state.attempts++;state.attemptCounted=true;
-  }
-  $('hexaStatus').textContent='These tiles do not belong to the same vocabulary word. Click selected tiles to cancel.';
-  updateStats();return;
- }
- if(exact&&canContinue)$('hexaStatus').textContent=`${value} is also the beginning of a longer Lesson word. Continue in Hanzi order, or cancel to finish the shorter word.`;
+ if(exact&&canContinue)$('hexaStatus').textContent=`${value} can also begin a longer word. Continue, or deselect to retry the shorter word.`;
 }
 function finish(){
  if(!state||state.finished)return;state.finished=true;
