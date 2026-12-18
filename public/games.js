@@ -30,47 +30,45 @@ function makeGame(){
  rebuildStacks();
  return game;
 }
-// Rebuild the remaining puzzle after every solved word. The next batch is
-// placed entirely on top (one tile per slot); every later tile is buried below
-// those active tiles. Thus every exposed tile belongs to the active batch,
-// and any matching duplicate Hanzi in that batch is interchangeable.
+// Build the stacks once. Each batch contains whole words whose combined
+// character count is at most ten. Every batch occupies distinct columns;
+// later batches are stacked beneath earlier ones. The ten column positions
+// never change during play.
 function rebuildStacks(){
- const remaining=state.words.filter(w=>!state.solved.has(w.id));
  state.slots.forEach(s=>s.stack=[]);
- if(!remaining.length){state.batches=[];return;}
- const ordered=remaining.slice().sort((a,b)=>b.chars.length-a.chars.length);
+ const ordered=state.words.slice().sort((a,b)=>b.chars.length-a.chars.length);
  const batches=[];let batch=[],count=0;
  for(const w of ordered){
-  if(count+w.chars.length>10){batches.push(batch);batch=[];count=0;}
+  if(count+w.chars.length>10){if(batch.length)batches.push(batch);batch=[];count=0;}
   batch.push(w);count+=w.chars.length;
  }
  if(batch.length)batches.push(batch);
  const pools=new Map();
- for(const t of state.tiles.filter(t=>!t.used)){
+ for(const t of state.tiles){
   if(!pools.has(t.char))pools.set(t.char,[]);
   pools.get(t.char).push(t);
  }
- for(const list of pools.values())shuffle(list).forEach((t,i)=>list[i]=t);
- const assigned=[];
+ for(const pool of pools.values())shuffle(pool);
+ let offset=0;
  for(const group of batches){
-  for(const w of group)for(let i=0;i<w.chars.length;i++){
-   const pool=pools.get(w.chars[i]);
-   if(!pool||!pool.length)throw Error('Tile/word character invariant failed. Please restart this puzzle.');
-   const t=pool.pop();
-   t.wordId=w.id;t.wordIndex=state.words.indexOf(w);t.index=i;
-   assigned.push({tile:t,batch:group});
+  const groupTiles=[];
+  for(const w of group){
+   for(let i=0;i<w.chars.length;i++){
+    const pool=pools.get(w.chars[i]);
+    if(!pool?.length)throw Error('Tile/word character invariant failed. Please restart this puzzle.');
+    const t=pool.pop();
+    t.wordId=w.id;t.wordIndex=state.words.indexOf(w);t.index=i;
+    groupTiles.push(t);
+   }
   }
+  // A batch has <=10 tiles, so no two of its tiles share a column.
+  groupTiles.forEach((t,i)=>{
+   const slot=(offset+i)%10;t.slot=slot;state.slots[slot].stack.push(t);
+  });
+  offset=(offset+groupTiles.length)%10;
  }
+ state.slots.forEach(slot=>slot.stack.reverse());
  if([...pools.values()].some(p=>p.length))throw Error('Unexpected extra Hanzi tiles. Please restart this puzzle.');
- // Active batch uses distinct top slots. All future tiles are stacked beneath
- // those tops, so no future-batch tile can be selected prematurely.
- const active=batches[0],activeAssignments=assigned.filter(x=>active.includes(x.batch[0]) && x.batch===active);
- const activeTiles=activeAssignments.map(x=>x.tile);
- activeTiles.forEach((t,i)=>{t.slot=i;state.slots[i].stack.push(t);});
- const lower=assigned.filter(x=>!active.includes(x.batch[0]) || x.batch!==active).map(x=>x.tile);
- lower.forEach((t,i)=>{
-  const slot=i%activeTiles.length;t.slot=slot;state.slots[slot].stack.push(t);
- });
  state.batches=batches.map(g=>g.map(w=>w.id));
 }
 function tileCovered(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)!==tile;}
@@ -114,7 +112,10 @@ function renderBoard(){
   if(!tile)return;
   const pos=positions[i],b=document.createElement('button');b.type='button';
   const selected=state.selected.some(x=>x.id===tile.id);
-  b.className='hexa-tile'+(selected?' selected':'');
+  const activeIds=new Set(state.batches[0]||[]);
+  const locked=!activeIds.has(tile.wordId);
+  b.className='hexa-tile'+(selected?' selected':'')+(locked?' locked':'');
+  b.disabled=locked;
   b.textContent=tile.char;b.dataset.tile=tile.id;
   b.style.left=`${left+pos.x}px`;b.style.top=`${top+pos.y}px`;
   b.style.width=`${tw}px`;b.style.height=`${th}px`;
@@ -137,6 +138,11 @@ function prefixCandidates(value){return activeBatchWords().filter(w=>w.hanzi.sta
 function pick(id){
  if(!state||state.finished)return;
  const tile=state.tiles.find(t=>t.id===id);if(!tile||!available(tile))return;
+ const activeIds=new Set(state.batches[0]||[]);
+ if(!activeIds.has(tile.wordId)){
+  $('hexaStatus').textContent='This exposed tile belongs to the next layer. Clear the current layer first.';
+  return;
+ }
  const at=state.selected.findIndex(t=>t.id===id);
  if(at>=0){state.selected.splice(at,1);state.attemptCounted=false;renderBoard();updateStats();return;}
  state.selected.push(tile);renderBoard();updateStats();
@@ -147,7 +153,7 @@ function pick(id){
   const completeLength=active.some(w=>w.chars.length===state.selected.length);
   const beyondMaximum=state.selected.length>Math.max(...active.map(w=>w.chars.length));
   if((completeLength||beyondMaximum)&&!state.attemptCounted){
-   const owner=state.words.find(w=>w.id===state.selected[0]?.wordId);
+   const owner=active.find(w=>w.hanzi.startsWith(state.selected.map(t=>t.char).join('')));
    if(owner)state.mistakes[owner.id]++;
    state.attempts++;state.attemptCounted=true;
    $('hexaStatus').textContent=`${value} is not in this Lesson. Click selected tiles to cancel.`;
@@ -161,11 +167,45 @@ function pick(id){
   return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
  });
  if(exact&&!canContinue){
-  state.selected.forEach(t=>{t.used=true;t.selected=false;});
+  const chosen=state.selected.slice();
+
+  // Interchangeable Hanzi: the physical tile selected by the player may come
+  // from any word. Transfer the selected target-word obligation onto that
+  // physical tile, and move its previous obligation onto the displaced tile.
+  // This is a bijective swap: no obligation is created or discarded.
+  const swapFields=(a,b,fields)=>{
+   for(const field of fields){const tmp=a[field];a[field]=b[field];b[field]=tmp;}
+  };
+  const obligationFields=['wordId','wordIndex','index'];
+  const targetTiles=exact.chars.map((_,index)=>{
+   const match=state.tiles.find(t=>!t.used&&t.wordId===exact.id&&t.index===index);
+   if(!match)throw Error(`Missing character obligation for ${exact.hanzi} at position ${index+1}.`);
+   return match;
+  });
+  chosen.forEach((physicalTile,index)=>{
+   const obligationTile=targetTiles[index];
+   if(physicalTile!==obligationTile)swapFields(physicalTile,obligationTile,obligationFields);
+  });
+
+  // The selected physical tiles now carry exactly the target word's
+  // obligations. Remove them from their existing columns; each column
+  // immediately reveals its next tile.
+  chosen.forEach(t=>{t.used=true;t.selected=false;state.slots[t.slot].stack.pop();});
+  // Keep every honeycomb position occupied while at least ten tiles remain.
+  // In the endgame, spread the remaining tiles across separate positions so
+  // every remaining tile stays visible. Slot coordinates never change.
+  let empty=state.slots.find(slot=>slot.stack.length===0);
+  while(empty&&state.tiles.some(t=>!t.used)){
+   const donor=state.slots.filter(slot=>slot.stack.length>1).sort((a,b)=>b.stack.length-a.stack.length)[0];
+   if(!donor)break; // Endgame: every remaining tile is already exposed.
+   const replacement=donor.stack.pop();replacement.slot=empty.id;empty.stack.push(replacement);
+   empty=state.slots.find(slot=>slot.stack.length===0);
+  }
   state.solved.add(exact.id);
   state.selected=[];state.attemptCounted=false;
-  try{rebuildStacks();}
-  catch(e){$('hexaStatus').textContent=e.message;return;}
+  // Advance only the active batch; never rebuild or reshuffle the stacks.
+  const first=state.batches[0]||[];
+  if(first.every(wordId=>state.solved.has(wordId)))state.batches.shift();
   $('hexaStatus').textContent=`${exact.hanzi} completed.`;
   renderTicker();updateStats();renderBoard();
   if(!state.tiles.some(t=>!t.used))finish();
