@@ -1,0 +1,183 @@
+/* The learning space uses the same surface and type scale throughout. */
+html[data-theme=light] {
+  --bg:#faf7f2;--panel:#fffefa;--surface:#f7f2ec;--input:#fffdf9;
+  --ink:#302a27;--muted:#74695f;--border:#e6ddd2;--sidebar:#fffefa;
+  --primary:#cb3e32;--accent:#b7362c;--good:#347755;--warn:#9c621e;
+  --shadow:0 4px 18px #633a1406;
+}
+:root{--tint:color-mix(in srgb,var(--primary) 9%,var(--panel));--kaiti:KaiTi,STKaiti,"Kaiti TC","Hexa WenKai","Noto Serif TC",serif}
+body{font-family:'Hexa Nunito',system-ui,sans-serif;font-weight:550}
+button,input,select{font-family:inherit}
+button,select,.field{border-radius:11px}
+button{font-weight:700}
+select,.field{background:var(--input);min-height:44px}
+button.primary{font-weight:800;border-radius:12px}
+h1{font-weight:850;letter-spacing:-.04em}
+h2{font-size:19px;font-weight:820;letter-spacing:-.035em}
+.panel,.study-settings-dialog{border:1px solid var(--border);border-radius:20px}
+.sidebar:not(.collapsed){width:210px;padding:26px 16px;gap:22px}
+.sidebar .side-brand{font-size:19px;letter-spacing:-.65px;font-weight:880}
+.sidebar .side-brand #collapse{border:0;color:var(--muted)}
+.sidebar .nav-caption{font-size:10px;letter-spacing:.13em;margin-top:16px;font-weight:800}
+.side-brand .brandmark,.mobile-brand .brandmark{border-radius:9px;outline:none;font-family:var(--kaiti);font-weight:500}
+#sideNav{display:grid;gap:5px}
+#sideNav button{font-size:14px;min-height:45px;gap:13px;font-weight:700}
+#sideNav button.active,#bottomNav button.active{color:var(--accent);background:var(--tint);border-color:transparent;font-weight:850}
+.nav-icon svg{stroke-width:1.85}
+.side-bottom small{font-size:12px}
+.shell{max-width:1190px;padding:30px clamp(22px,4vw,60px)}
+.app-top{margin-bottom:26px;gap:10px}
+.app-top button,#dayStreak{background:var(--panel);border:1px solid var(--border);height:38px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 15px}
+#dayStreak{gap:6px;font-weight:800;white-space:nowrap}
+#todayBar{margin-right:auto;display:flex;align-items:baseline;gap:16px}
+#todayLabel{font-size:14px;color:var(--muted)}
+.shell:has(#overviewPage[hidden]) #todayBar{display:none}
+#overviewPage{--overview-width:100%}
+#overviewPage .overview-layout{display:block}
+#overviewPage #welcome{
+  --area:49%;
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(24px,3.2vw,46px);border-radius:24px;
+  background:var(--panel);border:1px solid var(--border);
+}
+#welcome::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,var(--panel) 0%,color-mix(in srgb,var(--panel) 95%,transparent) 34%,transparent 76%),
+    linear-gradient(0deg,var(--panel),transparent 40%),url("mountains.webp") right center/100% 100% no-repeat;
+}
+html[data-theme=dark] #welcome::before{opacity:.54;filter:saturate(.85)}
+#welcome>:is(.home-title,.study-fields,#dailySettings,#start,#modeTiles,#deckStatus,#srsInfo){width:var(--area);max-width:494px}
+.home-title h2{font-size:clamp(28px,2.8vw,39px);font-weight:870;letter-spacing:-.045em;line-height:1.2;margin:0 0 20px}
+#welcome .study-fields{display:grid;gap:12px}
+#welcome label,.study-settings label{font-weight:750;color:var(--muted);letter-spacing:.01em;font-size:13px;margin:0 0 5px}
+#welcome select{font-size:15px;font-weight:680;padding-inline:12px;height:46px}
+#welcome .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#welcome .deckrow{display:block}
+#welcome #deleteDeck{display:none}
+#welcome #deckStatus,#welcome #srsInfo{margin:8px 0}
+#welcome .srsstats{gap:0;margin:22px 0;grid-template-columns:repeat(3,1fr);background:none}
+#welcome .srsstats>div{background:transparent;padding:0;border-radius:0;border:0}
+#welcome .srsstats>div+div{border-left:1px solid var(--border)}
+#welcome .srsstats strong{font-size:25px;line-height:1.2;font-weight:850}
+#welcome .srsstats span{font-size:13px;font-weight:680}
+#welcome #start{height:52px;display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:16px;box-shadow:0 4px 10px #9e332319}
+#start::after{content:'→';font-size:21px;line-height:1}
+#modeTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:11px 0 0}
+#modeTiles button{font-size:14px;font-weight:750;min-height:45px;padding:6px 4px;gap:7px;background:var(--panel);display:flex;flex-direction:row;align-items:center}
+#modeTiles .nav-icon{width:17px}
+#missBadge{padding:1px 5px;border-radius:30px;color:var(--accent);background:var(--tint);font-size:12px}
+#companion{position:absolute;bottom:7%;left:72%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:34%;text-align:center}
+#companion #petArt{width:clamp(144px,16vw,211px);aspect-ratio:1;display:grid;place-items:center;min-height:0;height:auto;position:relative;background:none;padding:0;border:0;filter:drop-shadow(0 10px 10px #693a152b)}
+#petArt svg, #dragonList svg{width:100%;height:auto;display:block}
+.dragon-figure{display:grid;place-items:end center;position:relative;width:100%;height:100%;isolation:isolate}
+.dragon-figure img{display:block}
+.dragon-figure b{position:absolute;top:9%;right:3%;font-size:21px;color:var(--gold,#ac681a);text-shadow:0 0 6px white}
+.dragon-figure:is(.stage-4,.stage-5,.stage-6)::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(var(--aura),transparent 72%);opacity:.6;z-index:-1}
+.dragon-figure:is(.stage-5,.stage-6)::before{box-shadow:inset 0 0 18px #ecbc64}
+.dragon-figure.stage-6::before{border:3px double #e3ab3f;box-shadow:0 0 22px #ffc145}
+.companion-label{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.15;margin:7px 0 12px}
+.companion-label strong{font-size:22px;letter-spacing:-.04em;font-weight:880}
+#petStage{font-size:12px;font-weight:780;border-radius:20px;background:var(--panel);border:1px solid var(--border);padding:4px 9px;color:var(--muted)}
+.pet-bar{border-radius:8px;background:color-mix(in srgb,var(--muted) 18%,var(--panel));overflow:hidden;height:6px;width:100%}
+#companion .pet-bar{width:min(86%,226px)}
+.pet-bar span{height:100%;display:block;background:var(--primary);border-radius:8px;transition:width .4s}
+#petXP{font-size:13px;font-weight:780;margin:6px 0 1px}
+#companion #showGallery{padding:0 7px;font-size:13px;min-height:33px;font-weight:780;background:none;border:none;color:var(--accent)}
+#showGallery span{font-size:18px;margin-left:3px;vertical-align:-1px}
+#petEvent:not(:empty){position:absolute;top:-22px;padding:5px 12px;border-radius:12px;background:var(--panel);color:var(--accent);box-shadow:var(--shadow);font-size:13px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+  .new-stage #petArt{animation:awaken 1.1s ease}
+  @keyframes awaken { 0%{scale:.72;opacity:.35} 40%{scale:1.1;filter:drop-shadow(0 0 22px #ffbf42)} 100%{scale:1} }
+}
+#dragonGallery{margin:auto;padding:24px;width:min(500px,94vw);max-height:85dvh;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:22px}
+#dragonGallery::backdrop,.study-settings-dialog::backdrop{background:#21181455;backdrop-filter:blur(4px)}
+#closeGallery{font-size:22px;line-height:1;min-height:34px;width:34px;border-radius:50%;padding:0}
+#dragonList article{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;gap:20px;padding:18px 0;border-top:1px solid var(--border)}
+#dragonList article>div:first-child{aspect-ratio:1}
+#dragonList h3{font-size:16px;font-weight:810;overflow-wrap:anywhere}
+#dragonList p,#dragonList strong{color:var(--muted);font-size:13px}
+#dragonList .pet-bar{margin:8px 0}
+#overviewPage .overview-side{margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.overview-side .panel{padding:20px 23px;min-width:0}
+.overview-side .subtle{font-size:13px}
+.overview-side .deck-item{gap:12px;padding:10px 0}
+.overview-side .deck-item strong{font-weight:800;font-size:14px}
+.overview-side .deck-item small{font-size:12px}
+.deck-item.is-active button{color:var(--good);background:transparent;opacity:1;border:none}
+.deck-seal{border:0;border-left:4px solid color-mix(in srgb,var(--accent) 55%,transparent);background:var(--tint);border-radius:3px 7px 7px 3px;font-family:var(--kaiti)}
+.deck-item:nth-child(even) .deck-seal{color:var(--good);border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--panel))}
+#overviewMetrics .metric{border:0;background:none;padding:2px 0}
+#overviewMetrics small{font-size:12px}
+#overviewChart{display:flex;gap:5px;align-items:end;height:73px;margin-top:12px}
+#overviewChart div{flex:1;font-size:11px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;color:var(--muted)}
+#overviewChart i{background:var(--primary);border-radius:5px;width:65%;display:block}
+#overviewChart i[style="height:5%"]{opacity:.28}
+#study #hanzi,#study #examples,.hero-ink,.study-feedback [lang="zh-Hant"]{font-family:var(--kaiti)}
+#study #hanzi{font-weight:400}
+.rating-shortcut{display:none!important}
+.correction.good,#study #correct{color:var(--ink)}
+#study .correction.bad,#study .wrong-token{color:var(--bad)}
+#fixProgress{font-weight:780}
+#mistakeResult{margin:15px 0}
+#gamesPage .hx-setup{max-width:none;width:100%}
+#gamesPage .hx-cover{background:linear-gradient(var(--panel),transparent 160%),url("mountains.webp") center /cover}
+html[data-theme=dark] #gamesPage .hx-cover{background:var(--surface)}
+@media(min-width:761px) and (max-width:1080px){
+  .sidebar:not(.collapsed){width:72px;padding:22px 10px}
+  .sidebar .nav-label,.sidebar #collapse{display:none}
+  #sideNav button,.side-bottom,.side-brand{justify-content:center}
+  .shell{padding:24px}
+  #overviewPage #welcome{--area:55%}
+  #companion{left:76%}
+  #modeTiles button{font-size:13px}
+}
+@media(max-width:900px){
+ #overviewPage .overview-side{grid-template-columns:1fr}
+ #modeTiles button{gap:5px;font-size:13px}
+}
+@media(max-width:760px){
+  .shell{padding:16px 14px calc(81px + env(safe-area-inset-bottom))}
+  .mobile-brand{order:-1;display:flex;align-items:center;margin-right:auto;gap:7px;font-size:17px;font-weight:850;letter-spacing:-.6px}
+  .app-top{gap:7px;margin-bottom:14px}
+  .app-top button,#dayStreak{min-height:35px;height:35px;font-size:12px;padding:0 10px}
+  #todayBar,.app-top .account-link{display:none}
+  #bottomNav{padding-inline:5px;box-shadow:0 -3px 15px #40201506}
+  #bottomNav button{font-size:11px;font-weight:750}
+  #overviewPage #welcome{--area:100%;padding:20px;display:flex;flex-direction:column;border-radius:20px}
+  #welcome::before{bottom:auto;height:220px;background:linear-gradient(90deg,color-mix(in srgb,var(--panel) 88%,transparent),transparent 74%),linear-gradient(0deg,var(--panel) 0%,transparent 64%),url("mountains.webp") right top/auto 100% no-repeat}
+  #companion{position:static;width:100%;order:-1;transform:none;display:grid;grid-template-columns:minmax(0,1fr) 37%;gap:5px 12px;text-align:left;min-height:140px;align-content:center;margin-bottom:18px}
+  #companion #petArt{width:100%;grid-area:1/2/5/3;justify-self:center;max-width:145px}
+  .companion-label{margin:0 0 3px;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+  #petStage{padding:3px 7px;font-size:11px}
+  #companion .pet-bar{width:100%;max-width:210px}
+  #petXP{margin:0}
+  #companion #showGallery{padding:0;justify-self:start;min-height:28px}
+  #petEvent:not(:empty){top:4px;right:12px}
+  .home-title h2{font-size:25px;margin-bottom:12px}
+  #welcome .study-fields{gap:8px}
+  #welcome select{font-size:16px;height:44px;padding:7px}
+  #welcome .srsstats{margin:18px 0}
+  #welcome .srsstats strong{font-size:22px}
+  #modeTiles button{font-size:13px}
+  .overview-side .panel{padding:17px}
+  #overviewPage .overview-side{gap:14px;margin-top:14px}
+  .studying .shell{padding:10px 12px 18px}
+}
+@media(max-width:420px){
+ #modeTiles .nav-icon{display:none}
+ #modeTiles{gap:7px}
+ #overviewPage #welcome{padding:16px}
+ #companion{min-height:125px}
+ #bottomNav button{font-size:10px}
+ #dragonGallery{padding:16px}
+}
+@media(max-width:355px){
+ #bottomNav button{font-size:9px}
+ .mobile-brand{font-size:15px}
+ .app-top button,#dayStreak{padding:0 7px}
+ #modeTiles button{font-size:12px}
+ #companion{min-height:110px}
+}
+
+#galleryTitle{display:flex;align-items:center;gap:10px}
+#galleryTitle img{width:48px;height:48px;object-fit:contain}

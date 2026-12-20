@@ -1,252 +1,485 @@
 'use strict';
-(function(root){
-const $=id=>document.getElementById(id);
-const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=null,tickerVisible=true;
-function lessonCards(){
- if(typeof filtered!=='function')return [];
- return filtered().filter(c=>String(c.hanzi||'').trim()&&!/[\s，。；、]/.test(String(c.hanzi).trim()));
-}
-function makeGame(){
- if(!$('deck').value||$('book').value==='all'||$('lesson').value==='all')throw Error('Select one specific Deck, Book and Lesson on Overview first.');
- const cards=lessonCards();
- const words=shuffle(cards.map((c,i)=>{
-  const h=String(c.hanzi).trim();
-  return {hanzi:h,chars:Array.from(h),meaning:c.meaning||'',pinyin:c.pinyin||'',id:String(c.uid||c.id||`${h}-${i}`)};
- }));
- if(!words.length)throw Error('This Lesson has no usable Hanzi vocabulary.');
- if(words.some(w=>w.chars.length>10))throw Error('A vocabulary word is longer than 10 Hanzi. The current 10-slot board cannot expose all its characters at once.');
- const tiles=words.flatMap((w,wi)=>w.chars.map((ch,index)=>({
-  id:`tile-${wi}-${index}-${Math.random().toString(36).slice(2,7)}`,
-  char:ch,wordId:null,wordIndex:null,index:null,slot:null,used:false,selected:false,
-  hue:Math.round(Math.random()*359)
- })));
- const scope=`${$('deck').value}|${$('book').value}|${$('lesson').value}`;
- const game={words,slots:Array.from({length:10},(_,i)=>({id:i,stack:[]})),tiles,
-  selected:[],attemptCounted:false,mistakes:Object.fromEntries(words.map(w=>[w.id,0])),
-  solved:new Set(),scope,attempts:0,width:0,height:0,finished:false,batches:[]};
- state=game;
- rebuildStacks();
- return game;
-}
-// Build the stacks once. Each batch contains whole words whose combined
-// character count is at most ten. Every batch occupies distinct columns;
-// later batches are stacked beneath earlier ones. The ten column positions
-// never change during play.
-function rebuildStacks(){
- state.slots.forEach(s=>s.stack=[]);
- const ordered=state.words.slice().sort((a,b)=>b.chars.length-a.chars.length);
- const batches=[];let batch=[],count=0;
- for(const w of ordered){
-  if(count+w.chars.length>10){if(batch.length)batches.push(batch);batch=[];count=0;}
-  batch.push(w);count+=w.chars.length;
- }
- if(batch.length)batches.push(batch);
- const pools=new Map();
- for(const t of state.tiles){
-  if(!pools.has(t.char))pools.set(t.char,[]);
-  pools.get(t.char).push(t);
- }
- for(const pool of pools.values())shuffle(pool);
- let offset=0;
- for(const group of batches){
-  const groupTiles=[];
-  for(const w of group){
-   for(let i=0;i<w.chars.length;i++){
-    const pool=pools.get(w.chars[i]);
-    if(!pool?.length)throw Error('Tile/word character invariant failed. Please restart this puzzle.');
-    const t=pool.pop();
-    t.wordId=w.id;t.wordIndex=state.words.indexOf(w);t.index=i;
-    groupTiles.push(t);
-   }
+(function (root) {
+  const $ = id => document.getElementById(id);
+  const { list, load, prepare, play, stop } = HexaLessons;
+  const key = name => typeof Identity === 'undefined' ? name : Identity.key(name);
+  function get(name, fallback) {
+    try { return JSON.parse(localStorage.getItem(key(name))) ?? fallback; }
+    catch { return fallback; }
   }
-  // A batch has <=10 tiles, so no two of its tiles share a column.
-  groupTiles.forEach((t,i)=>{
-   const slot=(offset+i)%10;t.slot=slot;state.slots[slot].stack.push(t);
-  });
-  offset=(offset+groupTiles.length)%10;
- }
- state.slots.forEach(slot=>slot.stack.reverse());
- if([...pools.values()].some(p=>p.length))throw Error('Unexpected extra Hanzi tiles. Please restart this puzzle.');
- state.batches=batches.map(g=>g.map(w=>w.id));
-}
-function tileCovered(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)!==tile;}
-function available(tile){return !tile.used&&state.slots[tile.slot].stack.at(-1)===tile;}
-function renderTicker(){
- const box=$('hexaTicker');box.replaceChildren();
- if(!state)return;
- const sequence=state.words.map(w=>({w,done:state.solved.has(w.id)}));
- for(let pass=0;pass<2;pass++)for(const item of sequence){
-  const chip=document.createElement('span');chip.className='hexa-word-chip'+(item.done?' done':'');chip.textContent=(item.done?'✓ ':'')+item.w.hanzi;chip.title=item.done?'Completed':'Vocabulary target';box.append(chip);
- }
-}
-function updateStats(){
- if(!state)return;
- const done=state.solved.size,total=state.words.length,stars=state.words.reduce((n,w)=>n+(state.solved.has(w.id)?Math.max(1,3-Math.min(2,state.mistakes[w.id])):0),0);
- $('hexaSolved').textContent=`${done} / ${total}`;$('hexaStars').textContent=`${stars} / ${total*3}`;
- $('hexaLayer').textContent=`${state.slots.filter(s=>s.stack.length).length} / 10 slots`;
- $('hexaMistakes').textContent=String(Object.values(state.mistakes).reduce((a,b)=>a+b,0));
- $('hexaSelected').textContent=state.selected.length?state.selected.map(t=>t.char).join(''):'—';
- $('hexaSelectionHint').textContent=state.selected.length?'Continue in Hanzi order. Click a selected tile again to cancel.':'Choose any exposed vocabulary; only fully uncovered tiles can be selected.';
-}
-function renderBoard(){
- const board=$('hexaBoard');board.replaceChildren();
- if(!state)return;
- const compact=board.clientWidth<390;
- const tw=compact?60:76,th=compact?54:68,px=tw*.75,py=th*.75;
- const positions=[
-  {x:px*.5,y:0},{x:px*1.5,y:0},{x:px*2.5,y:0},
-  {x:0,y:py},{x:px,y:py},{x:px*2,y:py},{x:px*3,y:py},
-  {x:px*.5,y:py*2},{x:px*1.5,y:py*2},{x:px*2.5,y:py*2}
- ];
- const contentW=tw+px*3,contentH=th+py*2;
- board.style.width='100%';board.style.height=`${Math.max(220,contentH+34)}px`;
- board.style.minWidth='0';board.style.overflow='hidden';
- board.style.setProperty('--hexa-content-width',`${contentW}px`);
- const left=Math.max(0,(board.clientWidth-contentW)/2);
- const top=Math.max(12,(board.clientHeight-contentH)/2);
- // Exactly ten top tiles maximum. Buried tiles are not added to the DOM at all.
- state.slots.forEach((slot,i)=>{
-  const tile=slot.stack.at(-1);
-  if(!tile)return;
-  const pos=positions[i],b=document.createElement('button');b.type='button';
-  const selected=state.selected.some(x=>x.id===tile.id);
-  const activeIds=new Set(state.batches[0]||[]);
-  const locked=!activeIds.has(tile.wordId);
-  b.className='hexa-tile'+(selected?' selected':'')+(locked?' locked':'');
-  b.disabled=locked;
-  b.textContent=tile.char;b.dataset.tile=tile.id;
-  b.style.left=`${left+pos.x}px`;b.style.top=`${top+pos.y}px`;
-  b.style.width=`${tw}px`;b.style.height=`${th}px`;
-  b.style.zIndex='2';b.style.setProperty('--tile-hue',`${tile.hue}deg`);
-  b.setAttribute('aria-label',`Available Hanzi ${tile.char}`);
-  b.addEventListener('click',()=>pick(tile.id));board.append(b);
- });
- if(!state.tiles.some(t=>!t.used))finish();
-}
-function activeWords(){
- // A word is eligible when every one of its still-required character obligations
- // is represented by a remaining tile. Obligations are reassigned after each solve.
- return state.words.filter(w=>!state.solved.has(w.id));
-}
-function activeBatchWords(){
- const ids=new Set(state.batches[0]||[]);
- return state.words.filter(w=>ids.has(w.id)&&!state.solved.has(w.id));
-}
-function prefixCandidates(value){return activeBatchWords().filter(w=>w.hanzi.startsWith(value));}
-function pick(id){
- if(!state||state.finished)return;
- const tile=state.tiles.find(t=>t.id===id);if(!tile||!available(tile))return;
- const activeIds=new Set(state.batches[0]||[]);
- if(!activeIds.has(tile.wordId)){
-  $('hexaStatus').textContent='This exposed tile belongs to the next layer. Clear the current layer first.';
-  return;
- }
- const at=state.selected.findIndex(t=>t.id===id);
- if(at>=0){state.selected.splice(at,1);state.attemptCounted=false;renderBoard();updateStats();return;}
- state.selected.push(tile);renderBoard();updateStats();
- const value=state.selected.map(t=>t.char).join('');
- const candidates=prefixCandidates(value);
- if(!candidates.length){
-  const active=activeBatchWords();
-  const completeLength=active.some(w=>w.chars.length===state.selected.length);
-  const beyondMaximum=state.selected.length>Math.max(...active.map(w=>w.chars.length));
-  if((completeLength||beyondMaximum)&&!state.attemptCounted){
-   const owner=active.find(w=>w.hanzi.startsWith(state.selected.map(t=>t.char).join('')));
-   if(owner)state.mistakes[owner.id]++;
-   state.attempts++;state.attemptCounted=true;
-   $('hexaStatus').textContent=`${value} is not in this Lesson. Click selected tiles to cancel.`;
-  }else $('hexaStatus').textContent='This sequence is not a vocabulary prefix. Continue or cancel your selected tiles.';
-  updateStats();return;
- }
- const exact=candidates.find(w=>w.hanzi===value);
- const longer=candidates.filter(w=>w.hanzi.length>value.length);
- const canContinue=longer.some(w=>{
-  const next=w.chars[value.length];
-  return state.tiles.some(t=>!t.used&&t.char===next&&available(t)&&!state.selected.some(x=>x.id===t.id));
- });
- if(exact&&!canContinue){
-  const chosen=state.selected.slice();
+  function save(name, value) {
+    try { localStorage.setItem(key(name), JSON.stringify(value)); } catch {}
+  }
 
-  // Interchangeable Hanzi: the physical tile selected by the player may come
-  // from any word. Transfer the selected target-word obligation onto that
-  // physical tile, and move its previous obligation onto the displaced tile.
-  // This is a bijective swap: no obligation is created or discarded.
-  const swapFields=(a,b,fields)=>{
-   for(const field of fields){const tmp=a[field];a[field]=b[field];b[field]=tmp;}
+  const prefs = { english: true, pinyin: true, sound: true, ...get('hexa-view', {}) };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const faces = ['rose','lilac','peach','lilac','mint','sky','peach','mint','sky','rose'];
+  const icons = {
+    back: '<path d="M19 12H5m7-7-7 7 7 7"/>',
+    book: '<path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
+    eye: '<path d="M1.5 12S5 4.5 12 4.5 22.5 12 22.5 12 19 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/>',
+    blind: '<path d="m3 3 18 18M9 5q8-2 13 7l-3 4m-3 3q-8 3-14-7 1-3 4-5m3 3a3.3 3.3 0 0 0 5 5"/>',
+    volume: '<path d="M3 9h4l5-4v14l-5-4H3z"/>',
+    sound: '<path d="M16 8q4 4 0 8m3-11q6 7 0 14"/>',
+    mute: '<path d="m16 9 6 6m0-6-6 6"/>',
+    pause: '<path stroke-width="3.5" d="M8.5 5.5v13m7-13v13"/>',
+    resume: '<path fill="currentColor" d="M7 5v14l12-7z"/>',
+    hint: '<path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8H9zm1 4h4m-2-4v-5m-2-2 2 2 2-2"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    logo: '<g stroke-width="1.2"><path d="m12 1 4.6 2.7v5.4L12 11.8 7.4 9.1V3.7Z" fill="#f9aa76" stroke="#cc7847"/><path d="m6.2 11 4.6 2.7v5.4l-4.6 2.7-4.6-2.7v-5.4Z" fill="#86d8ba" stroke="#58ab8c"/><path d="m17.8 11 4.6 2.7v5.4l-4.6 2.7-4.6-2.7v-5.4Z" fill="#c4aff5" stroke="#9983cf"/></g>',
+    star: '<path d="M10.35 2.45Q12-.55 13.65 2.45L16 7.12 21.25 8Q24.5 8.6 22.18 11L18.47 14.8 19.25 20Q19.72 23.35 16.75 21.92L12 19.58 7.25 21.92Q4.28 23.35 4.75 20L5.53 14.8 1.82 11Q-.5 8.6 2.75 8L8 7.12Z" fill="url(#hxGold)" stroke="#eba42c" stroke-width=".52"/><path d="M2.8 9.6 8.4 8.45Q9 8.4 9.4 7.5L11.6 3.2" stroke="#fff6b3" stroke-width="1.05"/>',
+    spark: '<path stroke="none" fill="currentColor" d="M10 2Q11 11 19 13Q11 14 10 23Q8 14 1 13Q8 11 10 2M19 0Q19.7 4.8 24 5Q19.7 5.3 19 10Q18.2 5.3 14 5Q18.2 4.8 19 0"/>'
   };
-  const obligationFields=['wordId','wordIndex','index'];
-  const targetTiles=exact.chars.map((_,index)=>{
-   const match=state.tiles.find(t=>!t.used&&t.wordId===exact.id&&t.index===index);
-   if(!match)throw Error(`Missing character obligation for ${exact.hanzi} at position ${index+1}.`);
-   return match;
-  });
-  chosen.forEach((physicalTile,index)=>{
-   const obligationTile=targetTiles[index];
-   if(physicalTile!==obligationTile)swapFields(physicalTile,obligationTile,obligationFields);
-  });
 
-  // The selected physical tiles now carry exactly the target word's
-  // obligations. Remove them from their existing columns; each column
-  // immediately reveals its next tile.
-  chosen.forEach(t=>{t.used=true;t.selected=false;state.slots[t.slot].stack.pop();});
-  // Keep every honeycomb position occupied while at least ten tiles remain.
-  // In the endgame, spread the remaining tiles across separate positions so
-  // every remaining tile stays visible. Slot coordinates never change.
-  let empty=state.slots.find(slot=>slot.stack.length===0);
-  while(empty&&state.tiles.some(t=>!t.used)){
-   const donor=state.slots.filter(slot=>slot.stack.length>1).sort((a,b)=>b.stack.length-a.stack.length)[0];
-   if(!donor)break; // Endgame: every remaining tile is already exposed.
-   const replacement=donor.stack.pop();replacement.slot=empty.id;empty.stack.push(replacement);
-   empty=state.slots.find(slot=>slot.stack.length===0);
+  function icon(el, name) {
+    const audio = name === 'sound' || name === 'mute';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      (audio ? icons.volume : '') + icons[name] + '</svg>';
   }
-  state.solved.add(exact.id);
-  state.selected=[];state.attemptCounted=false;
-  // Advance only the active batch; never rebuild or reshuffle the stacks.
-  const first=state.batches[0]||[];
-  if(first.every(wordId=>state.solved.has(wordId)))state.batches.shift();
-  $('hexaStatus').textContent=`${exact.hanzi} completed.`;
-  renderTicker();updateStats();renderBoard();
-  if(!state.tiles.some(t=>!t.used))finish();
-  return;
- }
- if(exact&&canContinue)$('hexaStatus').textContent=`${value} can also begin a longer word. Continue, or deselect to retry the shorter word.`;
-}
-function finish(){
- if(!state||state.finished)return;state.finished=true;
- const stars=state.words.reduce((n,w)=>n+Math.max(1,3-Math.min(2,state.mistakes[w.id])),0);
- try{const key=`pinyin-hexa-stats:${state.scope}`;const old=JSON.parse(localStorage.getItem(key)||'{}');const record={played:(old.played||0)+1,bestStars:Math.max(old.bestStars||0,stars),lastStars:stars,lastMistakes:Object.values(state.mistakes).reduce((a,b)=>a+b,0),lastPlayed:Date.now()};localStorage.setItem(key,JSON.stringify(record));}catch(e){}
- $('hexaFinish').hidden=false;
- $('hexaFinish').innerHTML=`<div class="eyebrow">PUZZLE COMPLETE</div><h2>All Hanzi tiles cleared</h2><div class="hexa-final-stars">${'★'.repeat(stars)}<span> · ${stars} / ${state.words.length*3}</span></div><p class="small">${state.words.length} vocabulary words · ${Object.values(state.mistakes).reduce((a,b)=>a+b,0)} incorrect attempts</p><button class="primary" id="hexaPlayAgain" type="button">Play again</button>`;
- $('hexaPlayAgain').onclick=start;
-}
-function start(){
- $('hexaFinish').hidden=true;
- try{
-  state=makeGame();
-  const book=$('book').value,lesson=$('lesson').value;
-  $('hexaLessonTitle').textContent=`${$('deck').selectedOptions[0]?.textContent||'Deck'} · ${book==='all'?'All books':'Book '+book} · ${lesson==='all'?'All lessons':'Lesson '+lesson}`;
-  $('hexaStatus').textContent=`${state.words.length} vocabulary words · ${state.tiles.length} Hanzi tiles · Hard mode`;
-  renderTicker();renderBoard();updateStats();
- }catch(e){state=null;$('hexaBoard').innerHTML=`<div class="hexa-empty">${esc(e.message)}</div>`;$('hexaStatus').textContent='Choose a specific Book and Lesson on Overview.';}
-}
-function enter(){
- if(!$('lesson')||$('book').value==='all'||$('lesson').value==='all'){$('hexaLessonTitle').textContent='Choose a Book and Lesson';$('hexaStatus').textContent='Go to Overview and select one Book and one Lesson first.';return;}
- const scope=`${$('deck').value}|${$('book').value}|${$('lesson').value}`;
- if(!state||state.scope!==scope)start();
-}
-function toggleTicker(){
- tickerVisible=!tickerVisible;$('hexaTickerWrap').hidden=!tickerVisible;
- $('hexaTickerToggle').textContent=tickerVisible?'Hide vocabulary ticker':'Show vocabulary ticker';
- $('hexaTickerToggle').setAttribute('aria-expanded',String(tickerVisible));
-}
-function init(){
- $('hexaStart').addEventListener('click',start);
- $('hexaTickerToggle').addEventListener('click',toggleTicker);
- $('hexaTickerToggle').setAttribute('aria-expanded','true');
- window.addEventListener('resize',()=>{if(state)renderBoard();});
-}
-const api={init,enter,start,_test:{makeGame,tileCovered,available}};root.HanziHexa=api;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+  function artwork() {
+    // Shared, lightly bevelled tile and star artwork. The text stays selectable
+    // by assistive technology and remains sharp at every device scale.
+    document.body.insertAdjacentHTML('beforeend',
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+      '<linearGradient id="hxGold" x1="0" x2=".25" y1="0" y2="1"><stop stop-color="#fff18b"/><stop offset=".44" stop-color="#ffd13a"/><stop offset="1" stop-color="#f4a221"/></linearGradient>' +
+      '<linearGradient id="hxLight" x1=".4" x2=".6" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".44"/><stop offset=".36" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<path id="hxHex" d="M45.5 2.7Q50 0 54.5 2.7L94.5 25.8Q99 28.4 99 33.6V80Q99 85.2 94.5 87.8L54.5 110.9Q50 113.6 45.5 110.9L5.5 87.8Q1 85.2 1 80V33.6Q1 28.4 5.5 25.8Z"/></defs></svg>');
+    document.querySelectorAll('.hx [data-icon]').forEach(i => icon(i, i.dataset.icon));
+    const sample = document.querySelector('.hx-sample');
+    ['學','中','文'].forEach((char, i) => sample.append(tileFace('span', { char }, ['peach','mint','lilac'][i])));
+  }
+
+  function tileFace(tag, tile, color) {
+    const el = document.createElement(tag);
+    el.className = 'hx-tile hx-' + color;
+    el.innerHTML = '<svg class="hx-gem" aria-hidden="true" viewBox="0 0 100 121" preserveAspectRatio="none">' +
+      '<use href="#hxHex" class="hx-depth" y="7.3"/><use href="#hxHex" class="hx-enamel"/>' +
+      '<use href="#hxHex" fill="url(#hxLight)" stroke="white" stroke-opacity=".42" stroke-width="1"/>' +
+      '<path d="m12 26 31-18" stroke="white" stroke-opacity=".58" stroke-width="1.7" stroke-linecap="round"/></svg>' +
+      '<span class="hx-type"><span class="hx-reading"></span><span class="hx-character" lang="zh-Hant"></span></span>';
+    el.querySelector('.hx-character').textContent = tile.char;
+    el.querySelector('.hx-reading').textContent = tile.pinyin || '';
+    return el;
+  }
+
+  let fetchID = 0, cards = [], words = [], scope, round;
+  let locked = false, resultTimer, noticeTimer, hintTimer;
+  const field = (card, name) => String(card[name] ?? '').trim() || 'Other';
+  const cleanNumber = s => /^\d+$/.test(s) ? String(Number(s)) : s;
+  const distinct = (rows, name) => [...new Set(rows.map(c => field(c, name)))].sort((a,b) => a.localeCompare(b, 'en', { numeric: true }));
+
+  function choices(id, items, preferred) {
+    const el = $(id);
+    el.replaceChildren(...items.map(v => new Option(v.name, v.key)));
+    if (items.some(v => v.key === preferred)) el.value = preferred;
+    el.disabled = items.length === 0;
+  }
+
+  function fieldChoices(id, values, preferred) {
+    choices(id, values.map(v => ({ key: v, name: cleanNumber(v) })), preferred);
+  }
+
+  function setReady() {
+    const resume = round && !round.done && round.scope === scope;
+    $('hexaStart').disabled = !words.length;
+    $('hexaStart').textContent = resume ? 'Resume game' : 'Start game';
+    $('hxReset').hidden = !resume;
+    $('hxSetupNote').textContent = resume ?
+      (round.total - round.model.remaining.length) + ' of ' + round.total + ' words found · ' + starsLabel(round.model.stars) :
+      words.length ? words.length + (words.length === 1 ? ' word' : ' words') + ' · Earn 1 star per word. Hints cost 1 star.' :
+      'No playable words. Choose a lesson with entries of 1–10 Hanzi.';
+  }
+
+  function selectLesson() {
+    const deck = $('hxDeck').value, book = $('hxBook').value, lesson = $('hxLesson').value;
+    words = prepare(cards.filter(c => field(c, 'book') === book && field(c, 'lesson') === lesson));
+    scope = JSON.stringify([deck, book, lesson]);
+    save('hexa-lesson', { deck, book, lesson });
+    setReady();
+  }
+
+  function selectBook(lesson) {
+    const filtered = cards.filter(c => field(c, 'book') === $('hxBook').value);
+    fieldChoices('hxLesson', distinct(filtered, 'lesson'), lesson);
+    selectLesson();
+  }
+
+  function pending() {
+    cards = [];
+    words = [];
+    for (const id of ['hxBook','hxLesson']) choices(id, []);
+    $('hexaStart').disabled = true;
+    $('hxReset').hidden = true;
+    $('hxSetupNote').textContent = 'Loading vocabulary…';
+  }
+
+  async function selectDeck(pref = {}) {
+    const id = ++fetchID;
+    pending();
+    try {
+      const data = await load($('hxDeck').value);
+      if (id !== fetchID) return;
+      cards = data;
+      fieldChoices('hxBook', distinct(cards, 'book'), pref.book);
+      selectBook(pref.lesson);
+    } catch {
+      if (id === fetchID) $('hxSetupNote').textContent = 'Could not load this deck. Reopen Games to try again.';
+    }
+  }
+
+  async function enter(preferred = get('hexa-lesson', {})) {
+    const id = ++fetchID;
+    pending();
+    choices('hxDeck', []);
+    try {
+      const decks = await list();
+      if (id !== fetchID) return;
+      choices('hxDeck', decks, preferred.deck);
+      if (!decks.length) {
+        $('hxSetupNote').textContent = 'Import a deck in My decks to play.';
+        return;
+      }
+      await selectDeck(decks.some(d => d.key === preferred.deck) ? preferred : {});
+    } catch {
+      if (id === fetchID) $('hxSetupNote').textContent = 'Could not open your decks. Reopen Games to try again.';
+    }
+  }
+
+  // Two equal strips make a loop. A paused strip remains scrollable by hand.
+  let paused = reduced.matches, moving = 0, position = 0, previous = 0;
+  let period = 0, touching = false, idleUntil = 0;
+  const tickerEntries = new Map();
+
+  function tick(now) {
+    const box = $('hxRoll');
+    if (now >= idleUntil && !touching && !paused && period) {
+      position += Math.min(60, now - previous) * .037;
+      if (position >= period) position %= period;
+      box.scrollLeft = position;
+    } else {
+      position = box.scrollLeft;
+    }
+    previous = now;
+    moving = requestAnimationFrame(tick);
+  }
+
+  function sizeTicker() {
+    const track = $('hexaTicker');
+    const first = track.firstElementChild;
+    if (!first || !$('hxGame').open) return;
+    const width = first.getBoundingClientRect().width;
+    const loop = width > $('hxRoll').clientWidth + 1;
+    period = loop ? width : 0;
+    track.lastElementChild.hidden = !loop || paused;
+    track.classList.toggle('hx-still', !loop);
+    $('hxPause').hidden = !loop;
+    if (!period) position = 0;
+    else position %= period;
+    $('hxRoll').scrollLeft = position;
+    $('hxPause').setAttribute('aria-label', paused ? 'Scroll vocabulary' : 'Pause vocabulary');
+    icon($('hxPause').firstElementChild, paused ? 'resume' : 'pause');
+    cancelAnimationFrame(moving);
+    if (!paused && loop && !round.done) moving = requestAnimationFrame(tick);
+  }
+
+  function renderTicker() {
+    const el = $('hexaTicker');
+    el.replaceChildren();
+    tickerEntries.clear();
+    const line = document.createElement('div');
+    const remaining = round.model.remaining;
+    // Show one playable word first, followed by the other lesson words.
+    const lead = round.model.hint().map(i => round.model.slots[i].char).join('');
+    const first = remaining.find(w => w.hanzi === lead);
+    const order = first ? [first, ...remaining.filter(w => w !== first)] : remaining;
+    for (const word of order) {
+      const entry = document.createElement('span');
+      entry.className = 'hx-entry';
+      entry.innerHTML = '<span class="hx-vocab"><span lang="zh-Hant"></span><span class="hx-reading"></span></span><span class="hx-meaning"></span><i></i>';
+      const vocab = entry.firstElementChild;
+      vocab.firstElementChild.textContent = word.hanzi;
+      vocab.lastElementChild.textContent = word.pinyin;
+      if (word.meaning) {
+        const gloss = entry.children[1];
+        gloss.textContent = '(' + word.meaning + ')';
+        gloss.title = word.meaning;
+      }
+      icon(entry.lastElementChild, 'spark');
+      line.append(entry);
+      tickerEntries.set(word, [entry]);
+    }
+    const copy = line.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    [...copy.children].forEach((entry, i) => tickerEntries.get(order[i]).push(entry));
+    el.append(line, copy);
+    position = 0;
+    idleUntil = performance.now() + 1600;
+    sizeTicker();
+  }
+
+  function removeWord(word) {
+    const pair = tickerEntries.get(word);
+    const rect = pair[0].getBoundingClientRect();
+    if (rect.right < $('hxRoll').getBoundingClientRect().left) position -= rect.width;
+    pair.forEach(entry => entry.remove());
+    tickerEntries.delete(word);
+    sizeTicker();
+  }
+
+  function displaySettings() {
+    for (const opt of ['English','Pinyin','Sound']) {
+      const flag = opt.toLowerCase(), on = prefs[flag];
+      $('hxGame').classList.toggle('hx-no-' + flag, !on);
+      const btn = $('hx' + opt);
+      btn.setAttribute('aria-pressed', String(on));
+      icon(btn.firstElementChild, flag === 'sound' ? on ? 'sound' : 'mute' : on ? 'eye' : 'blind');
+    }
+    if (!prefs.sound) stop();
+    sizeTicker();
+  }
+
+  function updateHint() {
+    const hint = $('hxHint');
+    const balance = round.model.stars;
+    hint.disabled = !balance || hintTimer != null || round.model.complete;
+    hint.title = balance ? 'Highlight the next tile for 1 star' : 'Find a word to earn a star first';
+  }
+
+  function clearHint() {
+    clearTimeout(hintTimer);
+    hintTimer = null;
+    $('hxGame').querySelector('.hx-lit')?.classList.remove('hx-lit');
+    if (round) updateHint();
+  }
+
+  function showHint() {
+    if (locked || round.done || hintTimer != null) return;
+    const model = round.model, path = model.useHint();
+    if (!path.length) return;
+    if (model.selected.some((i, n) => path[n] !== i)) {
+      model.clear();
+      updateSelection();
+    }
+    const next = path[model.selected.length];
+    const tile = next == null ? $('hxAccept') : round.buttons[next];
+    tile.classList.add('hx-lit');
+    $('hxLive').textContent = next == null ? 'Check this word.' : 'Next tile: ' + model.slots[next].char;
+    hintTimer = setTimeout(clearHint, 2400);
+    points();
+  }
+
+  function updateSelection(choice = false) {
+    const { slots, selected } = round.model;
+    round.buttons.forEach((button, index) => {
+      if (button) button.setAttribute('aria-pressed', String(selected.includes(index)));
+    });
+    $('hxGuide').hidden = selected.length > 0;
+    $('hxClear').hidden = !selected.length;
+    $('hxSelected').textContent = selected.map(i => slots[i].char).join('');
+    $('hxAccept').hidden = !choice;
+    $('hxAccept').classList.remove('hx-lit');
+    if (selected.length) $('hxLive').textContent = $('hxSelected').textContent + (choice ? ' · Check this word or continue.' : '');
+  }
+
+  function renderBoard() {
+    const board = $('hexaBoard');
+    const { slots } = round.model;
+    let restore = false;
+    slots.forEach((tile, i) => {
+      const old = round.buttons[i];
+      if (tile && old?.tile === tile) return;
+      if (old === document.activeElement) restore = true;
+      old?.remove();
+      round.buttons[i] = null;
+      if (!tile) return;
+      const changed = old && tile.char !== old.tile.char;
+      const color = changed ? faces[(i + round.total - round.model.remaining.length) % 10] : faces[i];
+      const button = tileFace('button', tile, color);
+      if (!reduced.matches) {
+        button.classList.add('hx-fresh');
+        const entered = () => button.classList.remove('hx-fresh');
+        button.addEventListener('animationend', entered, { once: true });
+        button.addEventListener('animationcancel', entered, { once: true });
+      }
+      button.type = 'button';
+      button.tile = tile;
+      button.dataset.slot = i;
+      const row = i < 3 ? 0 : i < 7 ? 1 : 2;
+      const col = [0.5,1.5,2.5,0,1,2,3,0.5,1.5,2.5][i];
+      button.style.left = col * 25 + '%';
+      button.style.top = row * 29.45 + '%';
+      button.addEventListener('click', () => action(i));
+      const after = round.buttons.slice(i + 1).find(Boolean);
+      board.insertBefore(button, after || null);
+      round.buttons[i] = button;
+      if (restore) { button.focus({ preventScroll: true }); restore = false; }
+    });
+    if (restore) round.buttons.find(Boolean)?.focus({ preventScroll: true });
+    updateSelection();
+  }
+
+  function starsLabel(n) {
+    return n + (n === 1 ? ' star' : ' stars');
+  }
+
+  function points() {
+    const { stars, remaining } = round.model;
+    $('hxPoints').textContent = stars;
+    $('hxRemaining').textContent = remaining.length;
+    updateHint();
+  }
+
+  function say(word, requested) {
+    play(word, () => {
+      if (!requested || !$('hxGame').open) return;
+      $('hxNotice').textContent = 'Mandarin audio unavailable on this device.';
+      $('hxNotice').hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { $('hxNotice').hidden = true; }, 2300);
+    });
+  }
+
+  function finish() {
+    round.done = true;
+    const { total, model } = round;
+    cancelAnimationFrame(moving);
+    const name = 'hexa-results-v2:' + round.scope;
+    const old = get(name, {});
+    save(name, { played: (old.played || 0) + 1, stars: model.stars, total, hintsUsed: model.hintsUsed,
+      mistakes: model.mistakes, best: Math.min(old.best ?? Infinity, model.mistakes), lastPlayed: Date.now() });
+    $('hxGame').classList.add('hx-complete');
+    const earned = root.Dragon?.game(...JSON.parse(round.scope), total);
+    $('hxFinalStars').textContent = starsLabel(model.stars) +
+      (earned ? ' · +' + earned + ' XP' : '');
+    $('hxReport').textContent = total + (total === 1 ? ' word' : ' words') + ' · ' +
+      model.hintsUsed + (model.hintsUsed === 1 ? ' hint' : ' hints') + ' · ' +
+      (model.mistakes === 0 ? 'No mistakes' : model.mistakes + (model.mistakes === 1 ? ' mistake' : ' mistakes'));
+    $('hexaFinish').hidden = false;
+    $('hxAgain').focus({ preventScroll: true });
+  }
+
+  function settle() {
+    clearTimeout(resultTimer);
+    locked = false;
+    $('hxMiss').hidden = $('hxReward').hidden = true;
+    $('hexaBoard').classList.remove('hx-wrong', 'hx-right');
+    renderBoard();
+    if (round.model.complete) finish();
+  }
+
+  function reward(word) {
+    points();
+    removeWord(word);
+    const badge = $('hxReward');
+    badge.hidden = false;
+    $('hxFound').textContent = word.hanzi;
+    $('hxFound').style.setProperty('--letters', String(Math.max(3, Array.from(word.hanzi).length)));
+    $('hxGloss').textContent = word.meaning;
+    $('hxLive').textContent = word.hanzi + (prefs.english ? ' ' + word.meaning : '');
+    $('hexaBoard').classList.add('hx-right');
+    if (prefs.sound) say(word, false);
+    $('hxReplay').onclick = () => {
+      say(word, true);
+      clearTimeout(resultTimer);
+      resultTimer = setTimeout(settle, 2100);
+    };
+    resultTimer = setTimeout(settle, word.meaning.length > 24 && prefs.english ? 2050 : 1400);
+  }
+
+  function action(index) {
+    if (locked || round.done) return;
+    clearHint();
+    const model = round.model;
+    const result = index === 'check' ? model.confirm() : model.pick(index);
+    if (result.type === 'match' || result.type === 'miss') {
+      locked = true;
+      if (index !== 'check') round.buttons[index].setAttribute('aria-pressed', 'true');
+      if (result.type === 'match') reward(result.word);
+      else {
+        $('hexaBoard').classList.add('hx-wrong');
+        $('hxMiss').hidden = false;
+        $('hxLive').textContent = 'Try again';
+        resultTimer = setTimeout(settle, 850);
+      }
+    } else updateSelection(result.type === 'choice');
+  }
+
+  function leave() {
+    if (locked) settle();
+    stop();
+    clearHint();
+    clearTimeout(noticeTimer);
+    $('hxNotice').hidden = true;
+    cancelAnimationFrame(moving);
+    $('hxGame').close();
+    setReady();
+  }
+
+  function start(rng = Math.random) {
+    if (!words.length) return;
+    stop();
+    clearTimeout(resultTimer);
+    clearHint();
+    locked = false;
+    const dialog = $('hxGame');
+    const model = HexaModel.create(words, rng);
+    round = { model, scope, total: words.length, buttons: Array(10).fill(null), done: false };
+    $('hxName').textContent = $('hxDeck').selectedOptions[0].text;
+    $('hxUnit').textContent = 'Book ' + cleanNumber($('hxBook').value) + ' · Lesson ' + cleanNumber($('hxLesson').value);
+    $('hexaBoard').replaceChildren();
+    $('hxReward').hidden = $('hxMiss').hidden = $('hexaFinish').hidden = true;
+    $('hxGame').classList.remove('hx-complete');
+    if (!dialog.open) dialog.showModal();
+    displaySettings();
+    points();
+    renderBoard();
+    renderTicker();
+  }
+
+  function init() {
+    artwork();
+    $('hxDeck').onchange = () => selectDeck();
+    $('hxBook').onchange = () => selectBook();
+    $('hxLesson').onchange = selectLesson;
+    $('hxSetup').onsubmit = event => {
+      event.preventDefault();
+      if (round && !round.done && round.scope === scope) {
+        $('hxGame').showModal();
+        sizeTicker();
+      } else start();
+    };
+    $('hxBack').onclick = $('hxReturn').onclick = leave;
+    $('hxGame').oncancel = event => { event.preventDefault(); leave(); };
+    $('hxAgain').onclick = $('hxReset').onclick = () => start();
+    $('hxHint').onclick = showHint;
+    $('hxClear').onclick = () => {
+      if (!locked) { clearHint(); round.model.clear(); updateSelection(); }
+    };
+    $('hxAccept').onclick = () => action('check');
+    for (const pref of ['English','Pinyin','Sound']) {
+      $('hx' + pref).onclick = () => {
+        const prop = pref.toLowerCase();
+        prefs[prop] = !prefs[prop];
+        save('hexa-view', prefs);
+        displaySettings();
+      };
+    }
+    $('hxPause').onclick = () => { paused = !paused; sizeTicker(); };
+    const box = $('hxRoll');
+    box.onpointerdown = () => { touching = true; };
+    box.onwheel = box.onkeydown = () => { idleUntil = performance.now() + 3500; };
+    const release = () => {
+      if (touching) { touching = false; idleUntil = performance.now() + 2600; }
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    new ResizeObserver(sizeTicker).observe(box);
+    document.fonts?.addEventListener('loadingdone', sizeTicker);
+  }
+
+  root.HanziHexa = { enter, start };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })(window);

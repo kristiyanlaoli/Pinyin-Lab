@@ -1,3 +1,16 @@
+# Pinyin Lab · Home and Hanzi Hexa
+
+This update is for the Vercel web app in `public/`. The legacy Python app in `local/` is unchanged.
+
+- Choose a deck on Home and open **Daily Review**, **Free Practice** or **Mistake Review** to configure a session. Two consecutive correct answers clear a mistake. Use number keys for tones and tap a rating to schedule a review.
+- Xiǎolóng grows automatically for each deck. Correct daily reviews earn 3 XP per card per day, and practice adds 1 XP per card per day across practice modes. The first completed game per lesson per day gives 1 XP per 3 words, rounded up. Later stages also require mastery. A 4,500-card deck reaches its final stage at 50,000 XP and 80% mastered.
+- Review XP follows the saved answer history. The dragon element, stage, daily streak and game rewards are local to each browser profile. A separate preview domain starts with its own storage.
+- Open **Games** for [Hanzi Hexa](HANZI-HEXA.md).
+
+Run `node --test tests/*.js` to check the lesson, game and companion logic. For the Vercel build, keep the existing public Supabase configuration and deck publishing settings. Run `npm install` and `npm run build` in a fresh working copy. The build writes `public/site-config.js` and empties the default deck manifest unless `PINYIN_PUBLISH_DEFAULT=yes`. Use that setting only for decks you have permission to publish.
+
+## Earlier release notes
+
 # v0.7.2 — Simple login and account list
 
 No username, avatar or profile editor. Existing email/password sign-in, registration and cloud progress remain unchanged. Existing shared-project users: run UPDATE-v0.7.2.sql in SQL Editor, then replace program files without deleting APKG/local_decks. Keep same origin/browser. New installs can run the full SUPABASE.sql instead. In Table Editor select pinyin_lab > pl_users. Each signed-in account is recorded at its first successful registration RPC (normally initial sync); accounts with existing cloud progress are backfilled. Accounts pending email confirmation are not listed until successful sign-in/sync. first_recorded_at is a registry timestamp, not the original Auth signup timestamp. Registry failure is shown as a sync warning and retried next sync; it does not prevent progress sync. SQL and live Supabase integration require validation in your project.
