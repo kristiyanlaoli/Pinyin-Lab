@@ -1,11 +1,23 @@
-# Pinyin Lab · Home and Hanzi Hexa
+# Pinyin Lab v1.3 · Hanzi Rain
 
 This update is for the Vercel web app in `public/`. The legacy Python app in `local/` is unchanged.
 
 - Choose a deck on Home and open **Daily Review**, **Free Practice** or **Mistake Review** to configure a session. Two consecutive correct answers clear a mistake. Use number keys for tones and tap a rating to schedule a review.
 - Xiǎolóng grows automatically for each deck. Correct daily reviews earn 3 XP per card per day, and practice adds 1 XP per card per day across practice modes. The first completed game per lesson per day gives 1 XP per 3 words, rounded up. Later stages also require mastery. A 4,500-card deck reaches its final stage at 50,000 XP and 80% mastered.
 - Review XP follows the saved answer history. The dragon element, stage, daily streak and game rewards are local to each browser profile. A separate preview domain starts with its own storage.
-- Open **Games** for [Hanzi Hexa](HANZI-HEXA.md).
+- Open **Games** to play [Hanzi Hexa](HANZI-HEXA.md) or **Hanzi Rain**. Each game awards XP independently. Replaying the same game on a different speed does not grant a second reward that day.
+
+## Hanzi Rain
+
+Choose **Games → Hanzi Rain**, select a lesson and a speed, then press **Start game**. The link `/#hanzi-rain` opens this picker directly. Each round shuffles the lesson and speeds up as you play. Eligible cards contain Hanzi, at most 10 display characters, and a usable pinyin reading. The picker shows the number of skipped entries.
+
+Enter the pinyin for any visible word and press Enter. For 老師, try `lao3shi1` or `lǎoshī`. Both original and spoken tones are accepted. Use 5 for a neutral tone and v for ü. Touch controls insert tone numbers at the cursor.
+
+Each correct answer scores 10 points plus 2 points for each earlier hit in the combo, up to 20 points per word. A wrong submission breaks the combo. A word reaching the water costs a life, shows its reading and returns to the queue. Clear every word before losing all three lives. Your results show missed words. Games do not change flashcard schedules or mistake history.
+
+Pause with Escape or the pause button. Returning to the picker keeps the round in memory until you start another Rain round or reload the page.
+
+## Build and tests
 
 Run `node --test tests/*.js` to check the lesson, game and companion logic. For the Vercel build, keep the existing public Supabase configuration and deck publishing settings. Run `npm install` and `npm run build` in a fresh working copy. The build writes `public/site-config.js` and empties the default deck manifest unless `PINYIN_PUBLISH_DEFAULT=yes`. Use that setting only for decks you have permission to publish.
 

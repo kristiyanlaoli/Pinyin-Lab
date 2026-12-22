@@ -1,0 +1,117 @@
+/* Games share the same library and lesson picker. */
+.game-choices{display:flex;padding:4px;width:min(100%,390px);border:1px solid var(--border);border-radius:16px;background:var(--surface);gap:4px;margin-bottom:18px}
+.game-choices button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;background:transparent;color:var(--muted);border:none;font-weight:800;padding:8px 5px}
+.game-choices button[aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:0 2px 6px #30201a16}
+.game-choices svg,#rainGame svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#gamesPage #rainCover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff8dc;padding:24px}
+#gamesPage #rainCover[hidden],#gamesPage #hexaCover[hidden],#gamesPage #rainSpeedField[hidden],#rainGame [hidden]{display:none!important}
+#rainCover h2{font-size:clamp(28px,3vw,40px);font-weight:900;letter-spacing:-.045em;text-shadow:0 2px 6px #123a40}
+#rainCover p{max-width:315px;line-height:1.5;text-shadow:0 1px 4px #073743}
+.rain-example{width:min(100%,280px);height:184px;position:relative}
+.rain-example span{position:absolute;left:0;top:25%;transform:rotate(-9deg)}
+.rain-example span:nth-child(2){top:59%;left:34%;transform:rotate(5deg)}
+.rain-example span:nth-child(3){top:6%;right:0;left:auto;transform:rotate(10deg)}
+/* Moonlit landscape */
+.rain-scene{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(#104355,#50898a 70%,#164651)}
+.rain-sky,.rain-weather,.rain-moon,.rain-lake{position:absolute;pointer-events:none;z-index:-1}
+.rain-sky{inset:0;background:url("mountains.webp") right center/cover;filter:grayscale(1) contrast(1.35);mix-blend-mode:overlay;opacity:.91}
+.rain-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#03263e80,transparent 55%,#0a363b7a)}
+.rain-moon{border-radius:50%;top:9%;left:13%;width:clamp(50px,7vw,100px);aspect-ratio:1;background:radial-gradient(ellipse at 32% 28%,#fffdec,#ffdd9d);box-shadow:0 0 0 7px #fff8cd14,0 0 0 22px #fffad10a,0 0 55px #ffee98ad;opacity:.92}
+.rain-weather{inset:-25% -30%;transform:skewX(-12deg);opacity:.45;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='193' height='180'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' opacity='.55' d='M8 20v18 M58 96v14 M112 51v20 M151 128v27 M36 151v8 M84 2v9 M180 79v14 M123 113v6'/%3E%3C/svg%3E");animation:shower .78s linear infinite}
+@keyframes shower{to{background-position:0 180px}}
+.rain-sky{mask-image:linear-gradient(transparent 16%,#000 40%);opacity:.76}
+#rainCover .rain-sky{opacity:.56}
+#rainCover:before{background:linear-gradient(165deg,#08273236 35%,#002934d9 85%)}
+#rainCover .rain-moon{width:54px;left:7%}
+.rain-lake{bottom:0;left:0;right:0;height:7%;background:repeating-linear-gradient(176deg,#7bbdbd22 0 1px,transparent 1px 6px),linear-gradient(#407d89,#0b3a4b);border-top:2px solid #c4e8daa8;box-shadow:0 -4px 16px #90dbce57}
+.rain-lake:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 4px,#ffedaf99 4px 6px);mask-image:radial-gradient(ellipse 8% 135% at 16% 50%,#000,transparent)}
+/* Gameplay */
+html:has(#rainGame[open]),body:has(#rainGame[open]){overflow:hidden;overscroll-behavior:none}
+#rainGame{position:fixed;inset:0 0 auto;width:100vw;max-width:none;max-height:none;height:var(--visible,100dvh);border:0;border-radius:0;background:var(--panel);color:var(--ink);margin:0;padding:0;overflow:hidden;font:700 16px/1.35 "Hexa Nunito",system-ui,sans-serif;text-align:center}
+#rainGame[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#rainGame::backdrop{background:var(--bg)}
+#rainGame button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;font-weight:800;touch-action:manipulation}
+#rainGame button:focus-visible,.game-choices button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rain-hud,.rain-meta{margin:0 auto;display:flex;align-items:center;width:min(100%,1100px);padding:0 22px;gap:16px}
+.rain-hud{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px}
+.rain-hud button{width:44px;height:44px;padding:0}
+.rain-title{text-align:left;margin-right:auto}
+#rainTitle{font-size:22px;margin:0;font-weight:900}
+#rainUnit{font-size:13px;color:var(--muted)}
+#rainLives{font:26px/1 Arial,sans-serif;letter-spacing:3px;color:#e15148}
+.rain-points{font-size:21px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rain-points span{color:#eaa82d}
+.rain-meta{padding-bottom:12px;color:var(--muted);font-size:14px;white-space:nowrap}
+#rainProgress{width:100%;height:8px;border-radius:10px;overflow:hidden;appearance:none;background:var(--surface);border:0;min-width:0}
+#rainProgress::-webkit-progress-bar{background:var(--surface)}
+#rainProgress::-webkit-progress-value{background:#3c9584;border-radius:10px}
+#rainProgress::-moz-progress-bar{background:#3c9584}
+#rainCombo{color:var(--good)}
+#rainDrops{position:relative;top:2%;width:min(100%,1070px);height:91%;margin:auto;container-type:size}
+.rain-drop{display:flex;position:absolute;justify-content:center;max-width:32%;width:32%;will-change:top;pointer-events:none}
+.rain-drop span,.rain-example span{background:linear-gradient(#fffef2,#fff4d7);box-shadow:inset 0 0 0 3px #fffdf4,inset 0 0 0 4px #deb678,0 4px 0 #c8995c,0 10px 18px #032b3759;border-radius:16px;color:#263e3b;font:400 34px/1.14 var(--kaiti);padding:11px 14px}
+.rain-drop span{padding:clamp(7px,1.6cqh,14px) clamp(7px,1.7cqw,20px);min-width:min(90%,2.2em);max-width:100%;font-size:min(50px,16cqh,calc(26cqw / var(--chars)));overflow-wrap:anywhere;word-break:break-all;text-wrap:balance;transition:background-color .16s}
+.rain-drop.danger span{background:#ffdec8;box-shadow:inset 0 0 0 3px #fff5e7,inset 0 0 0 4px #e25b3e,0 4px 0 #cd5331,0 0 22px #ff7b37;color:#9f2517}
+.rain-drop.caught span{animation:catchRain .32s ease-out forwards}
+.rain-drop.splash span{animation:splashRain .31s ease-in forwards}
+@keyframes catchRain{to{opacity:0;transform:translateY(-25px) scale(1.23);filter:brightness(1.45)}}
+@keyframes splashRain{to{opacity:0;transform:translateY(33px) scale(.75)}}
+#rainForm{margin:0 auto;width:min(100%,610px);padding:0 16px calc(18px + env(safe-area-inset-bottom));min-width:0}
+#rainNotice{font-size:15px;color:var(--muted);padding:10px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rainNotice[data-state=good]{color:var(--good)}
+#rainNotice[data-state=bad]{color:var(--bad)}
+.rain-answer,#rainTones{display:flex;gap:8px}
+#rainInput{border-radius:13px;border:1px solid var(--border);color:var(--ink);background:var(--input);padding:10px 15px;font:700 20px/1.25 "Hexa Nunito",system-ui,sans-serif;min-width:0;flex:1;width:100%;height:52px}
+#rainInput::placeholder{font-size:16px;color:var(--muted)}
+#rainInput:focus{outline:2px solid #479588;outline-offset:-2px}
+#rainGame button.rain-action{background:#c53e32;color:#fff;border:0;padding:0 22px}
+#rainTones{margin-top:10px}
+#rainTones button{padding:0;flex:1;white-space:nowrap}
+#rainOverlay{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#06282db3;backdrop-filter:blur(6px);overflow:auto;padding:12px}
+#rainOverlay section{background:var(--panel);border-radius:22px;padding:24px;width:min(100%,380px);box-shadow:0 8px 24px #0825274a}
+#rainOverlay img{width:104px}
+#rainResult{font-size:27px;font-weight:900;margin:0}
+#rainStats,#rainReview{font-size:15px;color:var(--muted);margin:8px 0 16px}
+#rainOverlay button{width:100%;height:46px;margin-top:10px}
+@media(max-width:700px){
+  #gamesPage #rainCover{padding:14px 18px 20px;gap:5px}
+  #rainCover p{font-size:14px}
+  .rain-example{height:102px;width:min(100%,220px)}
+  .rain-example span{font-size:24px;padding:8px 10px;border-radius:12px}
+  .rain-example span:nth-child(2){top:45%}
+  .rain-hud,.rain-meta{gap:9px;padding-inline:12px}
+  .rain-hud button{width:38px;height:40px}
+  #rainTitle{font-size:17px}
+  #rainUnit{font-size:11px}
+  #rainLives{font-size:20px;letter-spacing:1px}
+  .rain-points{font-size:16px}
+  #rainForm{padding-inline:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #rainGame button.rain-action{padding:0 12px}
+  #rainInput{height:46px;padding:7px 10px;font-size:18px}
+  #rainInput::placeholder,#rainNotice,.game-choices button{font-size:13px}
+  #rainTones{gap:5px;margin-top:7px}
+  .rain-drop span{border-radius:11px}
+}
+#rainGame.shallow .rain-hud{padding-top:5px;padding-bottom:4px}
+#rainGame.shallow .rain-meta{padding-bottom:5px;font-size:12px}
+#rainGame.shallow #rainUnit,#rainGame.shallow #rainOverlay img{display:none}
+#rainGame.shallow #rainNotice{padding:4px 0}
+#rainGame.shallow #rainForm{padding-bottom:4px}
+#rainGame.shallow #rainInput{height:40px}
+#rainGame.tiny .rain-meta,#rainGame.tiny .rain-title{display:none}
+#rainGame.tiny .rain-hud{justify-content:space-between}
+#rainGame.tiny #rainTones{margin-top:3px}
+#rainGame.tiny button{min-height:32px;height:32px}
+@media(max-width:360px){.rain-answer svg{display:none}#rainUnit{display:none}.rain-hud{gap:6px;padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){.rain-weather,.rain-drop.caught span,.rain-drop.splash span{animation:none}}
+
+@media(max-width:700px){
+ #gamesPage>.page-heading{display:none}
+ #gamesPage .game-choices{width:100%;margin:0 auto 12px}
+ #gamesPage #rainCover{padding:10px 14px 16px}
+ #rainCover p{font-size:13px;line-height:1.33}
+ .rain-example{height:88px}
+ #gamesPage #rainCover:not([hidden]) ~ #hxSetup{padding:16px;gap:11px}
+ #gamesPage #rainCover:not([hidden]) ~ #hxSetup h3{font-size:20px}
+ #gamesPage #rainCover:not([hidden]) ~ #hxSetup select{height:42px;min-height:42px}
+}

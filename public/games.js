@@ -81,7 +81,21 @@
     choices(id, values.map(v => ({ key: v, name: cleanNumber(v) })), preferred);
   }
 
+  let rainSelected = location.hash === '#hanzi-rain';
+  let rainCards = [];
+  function chooseGame(rain) {
+    rainSelected = rain;
+    $('pickRain').setAttribute('aria-pressed', String(rain));
+    $('pickHexa').setAttribute('aria-pressed', String(!rain));
+    $('rainCover').hidden = $('rainSpeedField').hidden = !rain;
+    $('hexaCover').hidden = rain;
+    setReady();
+  }
   function setReady() {
+    if (rainSelected) {
+      HanziRain.setup(rainCards,scope);
+      return;
+    }
     const resume = round && !round.done && round.scope === scope;
     $('hexaStart').disabled = !words.length;
     $('hexaStart').textContent = resume ? 'Resume game' : 'Start game';
@@ -94,7 +108,8 @@
 
   function selectLesson() {
     const deck = $('hxDeck').value, book = $('hxBook').value, lesson = $('hxLesson').value;
-    words = prepare(cards.filter(c => field(c, 'book') === book && field(c, 'lesson') === lesson));
+    rainCards = cards.filter(c => field(c, 'book') === book && field(c, 'lesson') === lesson);
+    words = prepare(rainCards);
     scope = JSON.stringify([deck, book, lesson]);
     save('hexa-lesson', { deck, book, lesson });
     setReady();
@@ -109,6 +124,7 @@
   function pending() {
     cards = [];
     words = [];
+    rainCards = [];
     for (const id of ['hxBook','hxLesson']) choices(id, []);
     $('hexaStart').disabled = true;
     $('hxReset').hidden = true;
@@ -440,11 +456,17 @@
 
   function init() {
     artwork();
+    chooseGame(rainSelected);
+    $('pickRain').onclick = () => chooseGame(true);
+    $('pickHexa').onclick = () => chooseGame(false);
+    $('rainSpeed').onchange = setReady;
+    $('rainGame').addEventListener('close',setReady);
     $('hxDeck').onchange = () => selectDeck();
     $('hxBook').onchange = () => selectBook();
     $('hxLesson').onchange = selectLesson;
     $('hxSetup').onsubmit = event => {
       event.preventDefault();
+      if (rainSelected) return HanziRain.start();
       if (round && !round.done && round.scope === scope) {
         $('hxGame').showModal();
         sizeTicker();
@@ -452,7 +474,8 @@
     };
     $('hxBack').onclick = $('hxReturn').onclick = leave;
     $('hxGame').oncancel = event => { event.preventDefault(); leave(); };
-    $('hxAgain').onclick = $('hxReset').onclick = () => start();
+    $('hxAgain').onclick = () => start();
+    $('hxReset').onclick = () => rainSelected ? HanziRain.start(true) : start();
     $('hxHint').onclick = showHint;
     $('hxClear').onclick = () => {
       if (!locked) { clearHint(); round.model.clear(); updateSelection(); }
