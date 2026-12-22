@@ -60,7 +60,7 @@
   let player, blobURL, speech;
   function releaseAudio() {
     if (player) {
-      player.onended = null;
+      player.onplaying = player.onended = player.onerror = null;
       player.pause();
       player.removeAttribute('src');
       player.load();
@@ -80,7 +80,7 @@
     }
   }
 
-  async function play(word, onUnavailable) {
+  async function play(word, onUnavailable, hooks = {}) {
     stop();
     const current = epoch;
     if (word.audio) {
@@ -93,8 +93,12 @@
           src = blobURL = URL.createObjectURL(blob);
         }
         player = new Audio(src);
-        player.onended = () => { if (current === epoch) releaseAudio(); };
+        player.onplaying = () => { if (current === epoch) hooks.start?.('Recording'); };
+        player.onended = () => { if (current === epoch) { releaseAudio(); hooks.end?.(); } };
         await player.play();
+        if (current === epoch && player && hooks.error) player.onerror = () => {
+          if (current === epoch) { releaseAudio(); hooks.error(); }
+        };
         return;
       } catch {
         if (current !== epoch) return;
@@ -104,16 +108,18 @@
 
     // Device speech also makes decks with missing recordings playable.
     try {
-      const utterance = new SpeechSynthesisUtterance(word.hanzi);
+      const utterance = new SpeechSynthesisUtterance(word.say || word.hanzi);
       utterance.lang = 'zh-TW';
       const voices = root.speechSynthesis.getVoices();
       const voice = voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
                     voices.find(v => /^(?:zh[-_](?:CN|SG|Hans)|cmn|zh$)/i.test(v.lang));
+      if (!voice && hooks.requireMandarin) { onUnavailable?.(); return; }
       if (voice) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
       }
-      utterance.onend = () => { if (current === epoch) speech = null; };
+      utterance.onstart = () => { if (current === epoch) hooks.start?.('Mandarin voice'); };
+      utterance.onend = () => { if (current === epoch) { speech = null; hooks.end?.(); } };
       utterance.onerror = () => {
         if (current !== epoch) return;
         speech = null;

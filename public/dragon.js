@@ -43,7 +43,7 @@
   function game(key,book,lesson,length,now=Date.now(),mode='hexa'){
     const p=record(key), day=localDay(now);
     const lessons=p.gameDay===day ? p.lessons : {};
-    const id=JSON.stringify([String(book),String(lesson),...(mode==='rain'?['rain']:[])]);
+    const id=JSON.stringify([String(book),String(lesson),...(mode==='hexa'?[]:[mode])]);
     if(lessons[id]||!(length>0))return 0;
     const xp=Math.ceil(length/3);
     record(key,{...p,gameXP:(p.gameXP||0)+xp,gameDay:day,lessons:{...lessons,[id]:true}});

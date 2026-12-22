@@ -1,11 +1,21 @@
-# Pinyin Lab v1.3 · Hanzi Rain
+# Pinyin Lab v1.4 · Tone Hunter
 
 This update is for the Vercel web app in `public/`. The legacy Python app in `local/` is unchanged.
 
 - Choose a deck on Home and open **Daily Review**, **Free Practice** or **Mistake Review** to configure a session. Two consecutive correct answers clear a mistake. Use number keys for tones and tap a rating to schedule a review.
 - Xiǎolóng grows automatically for each deck. Correct daily reviews earn 3 XP per card per day, and practice adds 1 XP per card per day across practice modes. The first completed game per lesson per day gives 1 XP per 3 words, rounded up. Later stages also require mastery. A 4,500-card deck reaches its final stage at 50,000 XP and 80% mastered.
 - Review XP follows the saved answer history. The dragon element, stage, daily streak and game rewards are local to each browser profile. A separate preview domain starts with its own storage.
-- Open **Games** to play [Hanzi Hexa](HANZI-HEXA.md) or **Hanzi Rain**. Each game awards XP independently. Replaying the same game on a different speed does not grant a second reward that day.
+- Open **Games** to play [Hanzi Hexa](HANZI-HEXA.md), **Hanzi Rain** or **Tone Hunter**. Each game awards XP independently. Replaying the same game on a different speed does not grant a second reward that day.
+
+## Tone Hunter
+
+Open **Games → Tone Hunter** or `/#tone-hunter`. Pick a deck, book and lesson. Listen to each word and choose one of four tone patterns. Use **Replay** to hear the word again or **Play tones** for a synthesized pitch guide. Number 5 is the neutral tone.
+
+Answers follow the spoken tones in the deck. For example, 你好 is spoken as ní hǎo (2–3). The feedback also shows the dictionary form nǐ hǎo (3–3). The picker skips entries without Hanzi, readings longer than eight syllables, invalid readings and cards whose variants have different spoken tone patterns.
+
+Each cleared word earns a star. After each round, retry only missed words. The first completed lesson each day awards XP after every word is correct. Leaving via Back stores the round in memory until a new Tone Hunter round starts or the page reloads. This activity does not modify FSRS or flashcard mistake history.
+
+The game uses deck recordings, then a Mandarin device voice, then the pitch guide. For the built-in decks, keep the existing Vercel project settings. The build uses `PINYIN_PUBLISH_DEFAULT=yes` and `PINYIN_AUDIO_READY=yes` when the courses and licensed recordings are ready to be served from the configured Supabase project. The ZIP does not include the MP3 files.
 
 ## Hanzi Rain
 
