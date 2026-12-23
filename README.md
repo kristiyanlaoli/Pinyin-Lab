@@ -1,4 +1,4 @@
-# Pinyin Lab v1.4 · Tone Hunter
+# Pinyin Lab v1.5 · Support Pinyin Lab
 
 This update is for the Vercel web app in `public/`. The legacy Python app in `local/` is unchanged.
 
@@ -6,6 +6,14 @@ This update is for the Vercel web app in `public/`. The legacy Python app in `lo
 - Xiǎolóng grows automatically for each deck. Correct daily reviews earn 3 XP per card per day, and practice adds 1 XP per card per day across practice modes. The first completed game per lesson per day gives 1 XP per 3 words, rounded up. Later stages also require mastery. A 4,500-card deck reaches its final stage at 50,000 XP and 80% mastered.
 - Review XP follows the saved answer history. The dragon element, stage, daily streak and game rewards are local to each browser profile. A separate preview domain starts with its own storage.
 - Open **Games** to play [Hanzi Hexa](HANZI-HEXA.md), **Hanzi Rain** or **Tone Hunter**. Each game awards XP independently. Replaying the same game on a different speed does not grant a second reward that day.
+
+## Support Pinyin Lab
+
+The optional **Support Pinyin Lab** dialog combines Trakteer (Indonesia) and Ko-fi (international). It opens from the sidebar, Settings and the bottom of Home on mobile. Donations are voluntary and have no effect on XP, study schedules or access to features.
+
+To enable support, place your public creator URLs in `public/support-config.js`. A ZIP customized on the download page already has those values. Alternatively, set `PINYIN_TRAKTEER_URL` and/or `PINYIN_KOFI_URL` in Vercel and rebuild. These public values override the corresponding bundled links. Only use a public profile URL on trakteer.id or ko-fi.com, without query parameters, private credentials or tokens.
+
+Each empty provider is hidden in the deployed app. With both fields empty the support buttons are hidden. Open the live profiles yourself and verify the recipients before publishing. The external providers handle all payments. No database change is needed.
 
 ## Tone Hunter
 
