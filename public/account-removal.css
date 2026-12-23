@@ -1,0 +1,43 @@
+#accountRemoval:not([hidden]){
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-top:18px;
+  border-color:color-mix(in srgb,var(--bad) 30%,var(--border));
+}
+#accountRemoval[hidden]{display:none}
+#accountRemoval div{flex:1 1 300px}
+#accountRemoval .small{margin:4px 0 0}
+#accountRemoval,#removalDialog{--danger:#ae3027}
+[data-theme=dark] :is(#accountRemoval,#removalDialog){--danger:#ffaaa4}
+#openRemoval{color:var(--danger);border-color:color-mix(in srgb,currentColor 35%,transparent);background:transparent}
+#openRemoval:hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}
+#removalDialog{
+  color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:22px;
+  width:min(450px,calc(100% - 28px));max-height:90dvh;overflow:auto;
+  padding:clamp(18px,5vw,28px);box-shadow:0 18px 80px #17090130;text-align:left;
+}
+#removalDialog::backdrop{background:rgb(28 18 10 / 48%);backdrop-filter:blur(3px)}
+#removalDialog h2{font-size:23px;margin:8px 0 0}
+.removal-icon{width:42px;height:42px;display:block;padding:9px;border-radius:14px;color:var(--danger);background:color-mix(in srgb,currentColor 10%,transparent)}
+#removalUser{overflow-wrap:anywhere;font-weight:800;color:var(--danger);margin:2px 0 14px}
+#removalScope{margin-top:10px}
+#removalDialog label{margin-top:16px;color:var(--ink);font-size:14px;font-weight:750}
+#removalPassword{width:100%;min-height:44px;font-size:16px;border-radius:11px}
+#removalForm .removal-check{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:650}
+#removalConfirm{margin:0;width:19px;height:19px;min-height:0;flex:none;accent-color:#b63529}
+#removalStatus{color:var(--danger);font-weight:700;font-size:14px}
+#removalStatus:not(:empty){margin-top:12px}
+.removal-buttons{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.removal-buttons button{min-height:45px;flex:1 0 auto}
+#confirmRemoval{background:#b63529;border-color:#b63529;color:white}
+#confirmRemoval:disabled{opacity:.55;cursor:not-allowed}
+#removalNotice{margin:0 auto 16px;padding:14px 18px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--ink);font-weight:750}
+@media(max-width:500px){
+  #openRemoval{width:100%}
+  .removal-buttons button{font-size:14px;padding-inline:10px}
+}
+
+@media(max-height:630px){
+  #removalDialog{padding:16px}
+  .removal-icon{display:none}
+  #removalDialog h2{margin-top:0}
+  #removalDialog label,.removal-buttons{margin-top:12px}
+}

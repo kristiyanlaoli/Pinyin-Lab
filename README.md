@@ -1,4 +1,15 @@
-# Pinyin Lab v1.5 · Support Pinyin Lab
+# Pinyin Lab v1.5.2 · Self-service account deletion
+
+**One-time setup for the existing v1.5.1 project.** In the dedicated Pinyin Lab Supabase project, open SQL Editor, create a new query and run the entire [ACCOUNT-DELETION-v1.5.2.sql](ACCOUNT-DELETION-v1.5.2.sql) file. This installs two authenticated API calls and upload safeguards. Running the installation does not remove users. Use this only when deleting a Supabase Auth login is appropriate for the whole project. Deploy the updated app using your existing Vercel settings. No new environment variables or server secrets are needed.
+
+For a fresh project, first run SUPABASE.sql and STORAGE-v1.0.sql and expose the pinyin_lab schema to the Data API. The script requires standard Supabase Auth sessions with password sign-in and the private pinyin-lab-private Storage bucket.
+
+**How it works.** Signed-in users choose Settings → Delete account, verify their password, acknowledge permanent deletion and press Delete permanently. The password goes directly to Supabase Auth. Only the verified caller's personal files are removed, using the Storage API in batches of 100. A database transaction removes the login, registry and progress after checking that private backups are gone. A five-minute verification window applies. If an interruption occurs, some backups may already have been removed. Retry after checking the connection. Profiles on other devices must be cleared separately. Guest progress remains untouched.
+
+**Before releasing**, try the flow with a disposable account and a sample private backup, then verify the login is gone in Supabase Authentication and the user's folder is gone from the private bucket. The public policy link is /privacy-en.html#delete and the settings shortcut is /#delete-account. Both policy pages still carry a draft label pending your review.
+
+
+The **Privacy Policy** link in the footer opens the [English policy](public/privacy-en.html). Choose **Indonesia** for the [Indonesian policy](public/privacy.html). Both include account deletion instructions and work without signing in.
 
 This update is for the Vercel web app in `public/`. The legacy Python app in `local/` is unchanged.
 

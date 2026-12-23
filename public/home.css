@@ -182,5 +182,4 @@ html[data-theme=dark] #gamesPage .hx-cover{background:var(--surface)}
 #galleryTitle{display:flex;align-items:center;gap:10px}
 #galleryTitle img{width:48px;height:48px;object-fit:contain}
 
-.policy-links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-size:13px}
-.policy-links a,.footer a{display:inline-block;color:var(--accent);font-weight:750;text-underline-offset:3px;padding:8px 0}
+.footer a{display:inline-block;color:var(--accent);font-weight:750;text-underline-offset:3px;padding:8px 0}

@@ -9,7 +9,7 @@ const Cloud=(()=>{
  async function token(){if(!auth)throw Error('Sign in first.');const stored=JSON.parse(localStorage.getItem(AUTH)||'null');if(!stored||stored.user?.id!==auth.user.id||stored.project!==config.url)throw Error('Account changed in another tab. Reload.');auth=stored;if(auth.expires_at>Date.now()/1000+60)return auth.access_token;const a=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:auth.refresh_token}});if(a.user?.id!==auth.user.id)throw Error('Session identity mismatch.');putSession(a);return auth.access_token;}
  const encodeState=c=>({row_key:'card:'+JSON.stringify([c.deck,c.uid]),kind:'card',stamp:Number(c.lastReview),payload:c});
  function encodeReview(e){const id=typeof e.eventId==='number'?'legacy:'+Identity.device()+':'+e.eventId:String(e.eventId);return {row_key:'review:'+id,kind:'review',stamp:Number(e.at),payload:{...e,eventId:id}};}
- function canRun(){return !running&&!starting&&!saving&&!document.body.classList.contains('studying');}
+ function canRun(){return !$('removalDialog').open&&!running&&!starting&&!saving&&!document.body.classList.contains('studying');}
  async function sync({migrate=false}={}){if(!auth||!canRun())return false;running=true;$('cloudSync').disabled=$('cloudMigrate').disabled=$('cloudLogout').disabled=true;status(migrate?'Copying guest progress…':'Syncing progress…');try{const jwt=await token();const user=await api('/auth/v1/user',{token:jwt});if(user.id!==auth.user.id)throw Error('Session identity mismatch.');let registryWarning='';if(!registered){try{await api('/rest/v1/rpc/pl_register_user',{method:'POST',token:jwt,body:{}});registered=true;}catch(e){registryWarning=' · Account list not updated: '+e.message;}}if(migrate){const g=await Progress.snapshot('');await Progress.merge({cards:g.cards,reviews:g.reviews.map(e=>encodeReview(e).payload)});}
  const local=await Progress.snapshot();const rows=[...local.cards.map(encodeState),...local.reviews.map(encodeReview)];for(let i=0;i<rows.length;i+=200)await api('/rest/v1/rpc/pl_merge_progress',{method:'POST',token:jwt,body:{items:rows.slice(i,i+200)}});
  const remote={cards:[],reviews:[]};let last=null;while(true){const q=new URLSearchParams({select:'row_key,kind,payload',order:'row_key.asc',limit:'500'});if(last!==null)q.set('row_key','gt.'+last);const page=await api('/rest/v1/pl_progress?'+q,{token:jwt});if(!Array.isArray(page))throw Error('Invalid cloud response.');for(const r of page){if(r.kind==='card')remote.cards.push(r.payload);else if(r.kind==='review')remote.reviews.push(r.payload);}if(!page.length)break;last=page.at(-1).row_key;}
@@ -21,5 +21,25 @@ const Cloud=(()=>{
  $('cloudLogout').onclick=async()=>{if(!canRun())return;const ok=await sync();if(!ok&&!confirm('Cloud sync failed. Sign out anyway? Unsynced progress stays in this browser’s account cache.'))return;try{await api('/auth/v1/logout?scope=local',{method:'POST',token:auth.access_token});}catch{}localStorage.removeItem(AUTH);location.reload();};
  window.addEventListener('storage',e=>{if(e.key===AUTH){try{const a=JSON.parse(e.newValue||'null');if(a?.user?.id!==auth?.user?.id||a?.project!==auth?.project)location.reload();}catch{location.reload();}}});
  if(auth){status('Account cache ready. Syncing when online.');setTimeout(()=>sync(),1500);setInterval(()=>sync(),60000);window.addEventListener('online',()=>sync());}
- return {busy:()=>running,sync,storageToken:async()=>{if(!auth||!canRun())throw Error('Wait for sync to finish and sign in before managing backups.');const jwt=await token();return {url:config.url,key:config.key,jwt,uid:auth.user.id};}};
+ // Verify directly with Supabase Auth. Never persist the temporary credentials.
+ async function verifyRemoval(password) {
+   if (!auth?.user?.email || !password || running || !config) throw Error('Sign in first.');
+   validate(config.url,config.key);
+   const fresh=await api('/auth/v1/token?grant_type=password',{
+     method:'POST',body:{email:auth.user.email,password}
+   });
+   if (!fresh?.access_token || fresh.user?.id !== auth.user.id) {
+     if (fresh?.access_token) void releaseVerification(fresh.access_token);
+     throw Error('Verification failed.');
+   }
+   return {url:config.url,key:config.key,jwt:fresh.access_token,uid:auth.user.id};
+ }
+ function removalRpc(name,jwt) {
+   if (!jwt || !['pl_removal_files','pl_delete_my_account'].includes(name)) throw Error('Verification required.');
+   return api('/rest/v1/rpc/'+name,{method:'POST',body:{},token:jwt});
+ }
+ async function releaseVerification(jwt) {
+   try { await api('/auth/v1/logout?scope=local',{method:'POST',token:jwt}); } catch {}
+ }
+ return {busy:()=>running,sync,verifyRemoval,removalRpc,releaseVerification,storageToken:async()=>{if(!auth||!canRun())throw Error('Wait for sync to finish and sign in before managing backups.');const jwt=await token();return {url:config.url,key:config.key,jwt,uid:auth.user.id};}};
 })();
