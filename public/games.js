@@ -140,6 +140,7 @@
       const data = await load($('hxDeck').value);
       if (id !== fetchID) return;
       cards = data;
+      $('hxBookLabel').textContent=$('hxDeck').value===HSK.key?'Level':'Book';
       fieldChoices('hxBook', distinct(cards, 'book'), pref.book);
       selectBook(pref.lesson);
     } catch {
@@ -445,7 +446,7 @@
     const model = HexaModel.create(words, rng);
     round = { model, scope, total: words.length, buttons: Array(10).fill(null), done: false };
     $('hxName').textContent = $('hxDeck').selectedOptions[0].text;
-    $('hxUnit').textContent = 'Book ' + cleanNumber($('hxBook').value) + ' · Lesson ' + cleanNumber($('hxLesson').value);
+    $('hxUnit').textContent = HSK.unit($('hxDeck').value,cleanNumber($('hxBook').value),cleanNumber($('hxLesson').value));
     $('hexaBoard').replaceChildren();
     $('hxReward').hidden = $('hxMiss').hidden = $('hexaFinish').hidden = true;
     $('hxGame').classList.remove('hx-complete');

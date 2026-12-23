@@ -217,8 +217,8 @@ window.ToneHunter = (() => {
   function start(restart=false){
     if(!lesson?.words.length)return;
     if(restart || !canResume())round={scope:lesson.scope,model:ToneModel.create(lesson.words)};
-    const [,book,unit]=JSON.parse(round.scope);
-    el('toneUnit').textContent='Book '+book+' · Lesson '+unit;
+    const [deck,book,unit]=JSON.parse(round.scope);
+    el('toneUnit').textContent=HSK.unit(deck,book,unit);
     if(!dialog.open)dialog.showModal();
     if(round.model.current)question();else results();
   }

@@ -48,7 +48,7 @@
       const syllables = readings(card, Array.from(hanzi));
       words.push({
         id: card.id, uid: card.uid, book: card.book, lesson: card.lesson,
-        hanzi, syllables,
+        hanzi, syllables, ...(card.simplified?{say:card.simplified,lang:'zh-CN'}:{}),
         pinyin: syllables.every(Boolean) ? syllables.join(' ') : String(card.pinyin || '').trim(),
         meaning: String(card.meaning || '').trim(), audio: card.audio || null
       });
@@ -109,9 +109,9 @@
     // Device speech also makes decks with missing recordings playable.
     try {
       const utterance = new SpeechSynthesisUtterance(word.say || word.hanzi);
-      utterance.lang = 'zh-TW';
+      utterance.lang = word.lang || 'zh-TW';
       const voices = root.speechSynthesis.getVoices();
-      const voice = voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
+      const voice = voices.find(v => v.lang===utterance.lang) || voices.find(v => /^zh[-_]TW/i.test(v.lang)) ||
                     voices.find(v => /^(?:zh[-_](?:CN|SG|Hans)|cmn|zh$)/i.test(v.lang));
       if (!voice && hooks.requireMandarin) { onUnavailable?.(); return; }
       if (voice) {

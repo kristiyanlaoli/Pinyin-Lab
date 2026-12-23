@@ -1,3 +1,11 @@
+# Pinyin Lab v1.6 · HSK 3.0 (2026)
+
+The HSK study deck ships separately from the two existing course decks and uses no Supabase audio quota. Keep the full public/hsk directory, including the 44 recording packs and the license notice. No new environment variables or database changes are needed for HSK. The v1.5.2 account deletion setup still applies if upgrading from an earlier version.
+
+Choose a level under My decks, or select HSK 3.0 (2026) on Home. The 11,000 entries are arranged in 440 lessons of 25. Both character sets use one progress history. Choosing a level in Games opens its lesson list. The official advanced band is grouped as HSK 7–9.
+
+The compact rows in public/hsk/words.json store Simplified, optional Traditional, display pinyin, English gloss, level, optional MP3 offset and byte length, plus dictionary/spoken tone pairs. Row indices are permanent identifiers. Do not reorder them. Recordings are in audio-N.bin where N is the zero-based row index divided by 250 and rounded down. The app downloads packs on demand. Mandarin speech synthesis is the fallback. See [attribution](public/hsk/credits.txt).
+
 # Pinyin Lab v1.5.2 · Self-service account deletion
 
 **One-time setup for the existing v1.5.1 project.** In the dedicated Pinyin Lab Supabase project, open SQL Editor, create a new query and run the entire [ACCOUNT-DELETION-v1.5.2.sql](ACCOUNT-DELETION-v1.5.2.sql) file. This installs two authenticated API calls and upload safeguards. Running the installation does not remove users. Use this only when deleting a Supabase Auth login is appropriate for the whole project. Deploy the updated app using your existing Vercel settings. No new environment variables or server secrets are needed.

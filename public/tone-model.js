@@ -19,7 +19,7 @@
       const reading=label(spoken);
       out.push({hanzi,audio:card.audio,tones,reading,source:label(original),
         dictionary:sequence(original),plain:spoken.map(x=>x.s).join(' '),
-        meaning:String(card.meaning||'').trim(),say:hanzi.split(/[\/／（(]/)[0] || hanzi});
+        meaning:String(card.meaning||'').trim(),...(card.simplified?{lang:'zh-CN'}:{}),say:card.simplified||hanzi.split(/[\/／（(]/)[0] || hanzi});
     }
     return out;
   }

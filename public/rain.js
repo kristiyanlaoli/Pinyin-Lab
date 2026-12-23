@@ -114,8 +114,8 @@ window.HanziRain = (() => {
       input.value='';
       message('Type any word · 5 = neutral · v = ü');
     }
-    const [,book,unit]=JSON.parse(round.scope);
-    el('rainUnit').textContent='Book '+book+' · Lesson '+unit;
+    const [deck,book,unit]=JSON.parse(round.scope);
+    el('rainUnit').textContent=HSK.unit(deck,book,unit);
     if(!dialog.open)dialog.showModal();
     hud();
     draw();
