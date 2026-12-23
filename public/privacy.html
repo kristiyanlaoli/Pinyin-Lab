@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbf9f5">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Kebijakan Privasi · Pinyin Lab</title>
+<link rel="icon" href="icon-192.png">
+<link rel="alternate" hreflang="id" href="privacy.html">
+<link rel="alternate" hreflang="en" href="privacy-en.html">
+<link rel="stylesheet" href="privacy.css">
+<script src="privacy.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="bar wrap">
+  <a class="brand" href="./" aria-label="Beranda Pinyin Lab"><img src="icon-192.png" width="39" height="39" alt="">Pinyin Lab</a>
+  <nav class="language" aria-label="Bahasa">
+    <a lang="id" hreflang="id" href="privacy.html" aria-current="page">Indonesia</a>
+    <a lang="en" hreflang="en" href="privacy-en.html">English</a>
+  </nav>
+  <button id="print" hidden aria-label="Cetak atau simpan PDF" title="Cetak atau simpan PDF"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg></button>
+ </div>
+</header>
+<main class="wrap">
+ <div class="hero">
+  <div class="eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 2c3 2 6 3 9 3v6c0 6-5 9-9 11-4-2-9-5-9-11V5c3 0 6-1 9-3Zm-4 10 3 3 5-6"/></svg> Pinyin Lab</div>
+  <h1>Kebijakan Privasi</h1>
+  <p class="date">Draf · 23 Desember 2026</p>
+  <img src="xiaolong.webp" alt="">
+ </div>
+ <div class="layout">
+  <aside>
+   <details open>
+    <summary>Daftar isi<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <nav class="contents" aria-label="Daftar isi">
+<a href="#data"><span aria-hidden="true">01</span>Data belajar dan akun</a>
+<a href="#services"><span aria-hidden="true">02</span>Layanan pihak ketiga</a>
+<a href="#security"><span aria-hidden="true">03</span>Penyimpanan dan keamanan</a>
+<a href="#delete"><span aria-hidden="true">04</span>Hapus data atau akun</a>
+<a href="#contact"><span aria-hidden="true">05</span>Hak dan kontak</a>
+    </nav>
+   </details>
+   <a class="return" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Kembali ke Pinyin Lab</a>
+  </aside>
+  <article>
+   <div class="intro"><p>Anda bisa belajar tanpa akun di <a href="./" rel="noreferrer">Pinyin Lab</a>. <strong>Dalam mode tamu, progres belajar tersimpan di peramban yang Anda gunakan.</strong> Jika Anda masuk ke akun, Pinyin Lab otomatis menyinkronkan progres akun saat terhubung ke internet. Anda memilih sendiri apakah ingin mengunggah isi deck impor dan audionya.</p><p>Kebijakan ini menjelaskan cara kami, pengelola Pinyin Lab, menangani data saat Anda menggunakan situs web atau memasangnya sebagai aplikasi web di perangkat Anda.</p></div>
+<section id="data">
+<h2>Data belajar dan akun</h2>
+<h3>Di perangkat Anda</h3>
+<p>Pinyin Lab menggunakan penyimpanan peramban untuk menyimpan pengaturan, deck, riwayat latihan, progres permainan, serta sesi dan draf jawaban yang belum selesai. Peramban juga menyimpan berkas aplikasi agar sebagian fitur dapat digunakan saat luring. Kami menggunakan data belajar untuk menjadwalkan pengulangan kartu, menampilkan statistik, dan membantu Anda melanjutkan latihan.</p>
+<h3>Saat Anda membuat akun atau masuk</h3>
+<p>Supabase Auth memproses alamat email dan kata sandi untuk memverifikasi akses. Pinyin Lab menyimpan alamat email dan ID pengguna untuk mengelola akun. Peramban menyimpan token sesi agar Anda tetap masuk.</p>
+<h3>Saat progres disinkronkan</h3>
+<p>Data yang dikirim ke Supabase mencakup ID deck, kartu dan sesi, waktu latihan, mode belajar, hasil jawaban, jenis kesalahan, penilaian kartu, dan jadwal pengulangan. Catatan kartu yang sudah Anda selesaikan dapat tersinkron meskipun Anda belum menyelesaikan seluruh sesi. Draf jawaban tetap di perangkat. Untuk menyalin progres tamu ke akun, pilih <strong>Settings → Copy guest progress</strong>. Salinan asli tetap ada di peramban.</p>
+<h3>Saat Anda mengimpor deck</h3>
+<p>Peramban memproses berkas .apkg dan .pldeck di perangkat. Pinyin Lab hanya mengunggah salinan isi deck beserta audio yang tersedia ke penyimpanan privat di Supabase jika Anda memilih <strong>My decks → Private deck backup → Upload backup</strong> dan mengonfirmasi unggahan.</p>
+</section>
+<section id="services">
+<h2>Layanan yang menerima data</h2>
+<p>Saat Anda membuka situs, termasuk dalam mode tamu, penyedia layanan dapat menerima alamat IP, informasi peramban dan perangkat, waktu akses, serta alamat berkas yang diminta. Informasi ini membantu mereka mengirimkan konten, mengatasi gangguan, dan menjaga keamanan layanan.</p>
+<ul><li><a href="https://vercel.com/legal/privacy-policy" rel="noreferrer">Vercel</a> menyediakan situs dan berkas aplikasi.</li>
+<li><a href="https://supabase.com/privacy" rel="noreferrer">Supabase</a> menangani akun, sinkronisasi, dan cadangan privat. Saat Anda memutar audio bawaan, permintaan berkas dapat menyertakan pengenal kartu.</li>
+<li><a href="https://developers.google.com/fonts/faq/privacy" rel="noreferrer">Google Fonts</a> dapat menerima permintaan saat peramban memuat jenis huruf.</li>
+<li>Saat fitur pelafalan menggunakan suara sintetis, peramban atau perangkat menerima teks yang akan dibacakan. Tergantung pada suara yang dipilih, penyedia suara dapat memproses teks secara daring. Pinyin Lab tidak merekam suara Anda.</li></ul>
+<p><strong>Dukungan sukarela.</strong> Jika Anda membuka tautan Trakteer atau Ko-fi, platform tersebut menangani pembayaran sesuai kebijakan privasinya. Pinyin Lab tidak meminta atau memproses nomor kartu maupun rekening bank Anda.</p>
+<p>Penyedia layanan dapat memproses data di luar negara tempat Anda tinggal. Kami tidak menjual data pribadi atau menggunakannya untuk menargetkan iklan.</p>
+</section>
+<section id="security">
+<h2>Penyimpanan dan keamanan</h2>
+<p>Data lokal tetap tersimpan hingga Anda atau peramban menghapusnya. Kami menyimpan data akun dan progres di server selama akun Anda terdaftar, kecuali jika Anda meminta penghapusan data lebih awal. Cadangan deck tetap tersimpan hingga Anda menghapusnya atau kami menghapus akun. Catatan keamanan dan salinan pemulihan dapat tersimpan sementara mengikuti jadwal penyedia layanan. Kami dapat menyimpan data tertentu lebih lama jika hukum mewajibkannya.</p>
+<p>Pinyin Lab menggunakan HTTPS untuk mengirim data dan membatasi akses ke progres serta cadangan privat berdasarkan akun. Jika Anda menggunakan perangkat bersama, keluar dari akun setelah belajar. <strong>Data lokal tetap tersimpan di peramban setelah Anda keluar.</strong></p>
+</section>
+<section id="delete">
+<h2>Cara menghapus data atau akun</h2>
+<h3>Menghapus data di perangkat</h3>
+<p>Simpan salinan data yang ingin Anda pertahankan terlebih dahulu. Keluar dari akun, lalu buka pengaturan peramban dan hapus data situs Pinyin Lab di setiap perangkat yang digunakan. Tindakan ini dapat menghilangkan progres tamu, deck lokal, dan latihan yang belum tersinkron secara permanen. Data di server tetap tersimpan dan progres akun dapat muncul kembali saat Anda masuk.</p>
+<h3>Menghapus satu cadangan</h3>
+<p>Buka <strong>My decks → Private deck backup → Refresh cloud list</strong>. Pilih deck pada <strong>Cloud deck</strong>, lalu tekan <strong>Delete cloud backup</strong> dan konfirmasi. Deck lokal dan riwayat latihan Anda tetap tersimpan.</p>
+<div class="request" id="request"><h3>Menghapus akun beserta datanya</h3>
+<p>Kirim email dari alamat yang terdaftar ke <a href="mailto:kristiyanlaoli@gmail.com?subject=Hapus%20akun%20Pinyin%20Lab">kristiyanlaoli@gmail.com</a> dengan subjek <strong>Hapus akun Pinyin Lab</strong>. Sebutkan bahwa Anda ingin menghapus akun, progres tersinkron, dan cadangan privat. Kami dapat meminta verifikasi kepemilikan sebelum memproses penghapusan. <strong>Jangan kirim kata sandi atau kode masuk.</strong> Untuk menghapus salinan di perangkat, ikuti langkah penghapusan data lokal di atas.</p>
+<a class="action" href="mailto:kristiyanlaoli@gmail.com?subject=Hapus%20akun%20Pinyin%20Lab"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M2 5h20v14H2zM2 5l10 8 10-8"/></svg>Ajukan penghapusan via email</a></div>
+</section>
+<section id="contact">
+<h2>Hak Anda dan kontak</h2>
+<p>Untuk meminta akses, salinan, perbaikan, atau penghapusan sebagian data, hubungi pengelola Pinyin Lab di <a href="mailto:kristiyanlaoli@gmail.com">kristiyanlaoli@gmail.com</a>. Jelaskan data yang Anda maksud. Kami menggunakan alamat email dan isi pesan untuk memverifikasi dan menindaklanjuti permintaan Anda sesuai hukum yang berlaku.</p>
+<p><strong>Privasi anak.</strong> Jika hukum setempat mensyaratkan izin orang tua atau wali, mintalah izin sebelum membuat akun atau mengunggah data. Orang tua atau wali dapat menghubungi kami melalui email di atas untuk menanyakan atau meminta penghapusan data anak.</p>
+<p>Jika cara kami menangani data berubah, kami akan memperbarui kebijakan ini dan mencantumkan tanggal perubahan.</p>
+</section>
+  </article>
+ </div>
+</main>
+<footer class="wrap"><a href="./"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Pinyin Lab</a><a href="#top">Kembali ke atas <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+</body>
+</html>
