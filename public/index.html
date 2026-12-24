@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F6F1E7"><script>try{let t=localStorage.getItem('pinyin-theme')||'system';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Pinyin Lab v1.6</title><style>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F6F1E7"><script>try{let t=localStorage.getItem('pinyin-theme')||'system';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Pinyin Lab v1.6.1</title><style>
 :root{color-scheme:dark;--bg:#101113;--panel:#191b20;--border:#333640;--muted:#a4a9b6;--ink:#f5f5f6;--accent:#c4dbff;--good:#8adba3;--bad:#ff9f9f;--warn:#ffd17c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;background:#242730;border:1px solid var(--border);border-radius:10px;min-height:44px;padding:10px 15px}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.shell{max-width:680px;margin:auto;padding:24px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:700;font-size:20px}.small{font-size:12px;color:var(--muted)}.progress{height:4px;background:var(--border);border-radius:10px;margin:18px 0;overflow:hidden}.progress>div{height:100%;background:var(--accent);transition:width .2s}.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:clamp(16px,4vw,30px)}.center{text-align:center}.hanzi{font-size:clamp(36px,8vw,60px);font-weight:500;line-height:1.4;overflow-wrap:anywhere;margin:16px 0 12px;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}.speaker{border-radius:50%;width:58px;height:58px;padding:12px}.speaker svg{width:26px;height:26px;vertical-align:middle}.prompt{margin:25px 0 8px;color:var(--muted);font-size:14px}.editor{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;min-height:76px;gap:0;border:1px solid var(--border);border-radius:12px;background:#111216;padding:12px;cursor:text}.syllable{border:1px solid transparent;background:transparent;border-radius:5px;padding:3px 0;min-height:38px;font-size:27px}.syllable:hover{border-color:var(--border)}.entry{font-size:27px;min-width:1.5ch;width:2ch;max-width:100%;background:transparent;color:var(--ink);border:0;outline:none!important;text-align:center;padding:0;caret-color:var(--accent)}.empty{width:min(100%,17ch);font-size:20px}.tones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.tone{padding:6px 2px;min-height:60px;font-size:24px}.tone small{display:block;font-size:11px;color:var(--muted)}.tools{display:flex;gap:8px;justify-content:space-between;margin-top:12px}.primary{background:var(--accent);color:#142238;border-color:transparent;font-weight:700;width:100%;margin-top:18px}.msg{min-height:20px;font-size:12px;color:var(--muted);margin-top:8px}.result{border-top:1px solid var(--border);margin-top:20px;padding-top:20px}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.error-summary{font-size:13px;line-height:1.6;color:var(--muted);margin-top:10px}.missing{border-bottom:2px dashed var(--bad);min-width:1.6em;color:var(--bad)}.answer{font-size:28px;overflow-wrap:anywhere}.ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}.ratings button{padding:8px 4px}.rating-shortcut{display:none!important}.recommended{border-color:var(--accent)}.hidden,[hidden]{display:none!important}.footer{color:var(--muted);font-size:12px;text-align:center;margin:18px 0}.start{padding:40px 20px}.line{margin:8px 0}.variant{font-size:18px}.shortcuts{margin:12px 0 0;font-size:12px;color:var(--muted)}@media(max-width:380px){.shell{padding:14px 9px}.panel{padding:13px}.tone{font-size:21px}}
 
 select,.field{width:100%;color:var(--ink);background:#242730;border:1px solid var(--border);border-radius:9px;padding:10px;font:inherit;min-height:44px}label{display:block;text-align:left;font-size:13px;color:var(--muted);margin:10px 0 4px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}.deckrow{display:flex;gap:8px;align-items:end}.deckrow>div{flex:1;min-width:0}.importbox{margin-top:20px;border-top:1px solid var(--border);padding-top:15px;text-align:left}.importbox h3{margin:8px 0}.mapping{border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}.mapping label{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:8px}.mapping select{min-width:0}.mini{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.wide{width:100%;margin-top:10px}.latin{margin-top:10px;display:flex;gap:6px;justify-content:center}.report{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:240px;overflow:auto}.start{padding:22px}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}.start h1{margin:5px 0 10px}
@@ -223,7 +223,7 @@ select,.field{width:100%;color:var(--ink);background:#242730;border:1px solid va
     </div>
   </form>
 </dialog>
-<button type="button" hidden data-support aria-haspopup="dialog" aria-controls="supportDialog" aria-label="Support Pinyin Lab" title="Support Pinyin Lab" class="support-open support-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C8 17.5 2.5 14 2.5 8.5a5 5 0 0 1 9.5-2 5 5 0 0 1 9.5 2C21.5 14 16 17.5 12 21Z"/></svg><span class="nav-label">Support Pinyin Lab</span></button></div><section id="study" hidden><div class="small" id="counter"></div><p class="small" id="draftStatus" role="status"></p><div class="unified-card panel"><div class="progress" id="sessionProgress" hidden><div id="progress"></div></div><div class="question-card center"><div class="hanzi" id="hanzi" lang="zh-Hant"></div><button class="speaker" id="replay" aria-label="Replay audio"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><div id="audioStatus" class="small" aria-live="polite"></div></div><div class="prompt" id="prompt">Type the Pinyin</div><div class="editor-row"><div class="editor" id="editor"></div><button id="umlaut" aria-label="Insert ü">ü<small>V</small></button></div><div id="controls"><div class="tones tone-idle" id="tones"></div><div class="latin" id="latin" hidden></div><div class="tools"><button id="back">⌫ Delete</button><button id="clear">Clear</button></div><div class="msg" id="msg" role="status"></div><button class="primary" id="check">Check Answer</button><p class="shortcuts">Keyboard: 1–5 tone · v = ü · Space = unmarked neutral · Enter = check. Neutral tone button is optional. Tap a syllable to edit.</p></div><div class="result center" id="result" hidden><div class="study-feedback"><span id="fixProgress" class="small" hidden></span><div id="verdict"></div><div id="errors" class="error-summary" aria-live="polite"></div><div class="small line">Correct answer · spoken Pinyin</div><div id="correct" class="answer"></div><div id="original" class="small line"></div><div id="meaning" class="line"></div></div><section class="examples" aria-label="Example sentences"><div class="examples-title">Example sentences</div><div id="examples" class="examples-text" lang="zh-Hant"></div></section><div class="rating-dock"><div id="recommendation" class="small"></div><div class="ratings" id="ratings"></div><div class="small line"><span id="saveStatus" role="status">Choose a rating to save your review.</span></div></div></div></div></section><section class="panel center" id="finish" hidden><div class="hero-ink" lang="zh-Hant">學有所成</div><h1>Session complete</h1><p id="summary"></p><div id="sessionReport" aria-live="polite"></div><p id="mistakeResult" class="small" hidden></p><button id="retryMistakes" class="primary" hidden>Practice these words</button><button id="again" class="wide">Back to Home</button></section><p class="footer">Pinyin Lab v1.6 · Progress saved on this device · <a href="privacy-en.html">Privacy Policy</a></p></main></div><dialog id="supportDialog" aria-labelledby="supportTitle" aria-describedby="supportText">
+<button type="button" hidden data-support aria-haspopup="dialog" aria-controls="supportDialog" aria-label="Support Pinyin Lab" title="Support Pinyin Lab" class="support-open support-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C8 17.5 2.5 14 2.5 8.5a5 5 0 0 1 9.5-2 5 5 0 0 1 9.5 2C21.5 14 16 17.5 12 21Z"/></svg><span class="nav-label">Support Pinyin Lab</span></button></div><section id="study" hidden><div class="small" id="counter"></div><p class="small" id="draftStatus" role="status"></p><div class="unified-card panel"><div class="progress" id="sessionProgress" hidden><div id="progress"></div></div><div class="question-card center"><div class="hanzi" id="hanzi" lang="zh-Hant"></div><button class="speaker" id="replay" aria-label="Replay audio"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><div id="audioStatus" class="small" aria-live="polite"></div></div><div class="prompt" id="prompt">Type the Pinyin</div><div class="editor-row"><div class="editor" id="editor"></div><button id="umlaut" aria-label="Insert ü">ü<small>V</small></button></div><div id="controls"><div class="tones tone-idle" id="tones"></div><div class="latin" id="latin" hidden></div><div class="tools"><button id="back">⌫ Delete</button><button id="clear">Clear</button></div><div class="msg" id="msg" role="status"></div><button class="primary" id="check">Check Answer</button><p class="shortcuts">Keyboard: 1–5 tone · v = ü · Space = unmarked neutral · Enter = check. Neutral tone button is optional. Tap a syllable to edit.</p></div><div class="result center" id="result" hidden><div class="study-feedback"><span id="fixProgress" class="small" hidden></span><div id="verdict"></div><div id="errors" class="error-summary" aria-live="polite"></div><div class="small line">Correct answer · spoken Pinyin</div><div id="correct" class="answer"></div><div id="original" class="small line"></div><div id="meaning" class="line"></div></div><section class="examples" aria-label="Example sentences"><div class="examples-title">Example sentences</div><div id="examples" class="examples-text" lang="zh-Hant"></div></section><div class="rating-dock"><div id="recommendation" class="small"></div><div class="ratings" id="ratings"></div><div class="small line"><span id="saveStatus" role="status">Choose a rating to save your review.</span></div></div></div></div></section><section class="panel center" id="finish" hidden><div class="hero-ink" lang="zh-Hant">學有所成</div><h1>Session complete</h1><p id="summary"></p><div id="sessionReport" aria-live="polite"></div><p id="mistakeResult" class="small" hidden></p><button id="retryMistakes" class="primary" hidden>Practice these words</button><button id="again" class="wide">Back to Home</button></section><p class="footer">Pinyin Lab v1.6.1 · Progress saved on this device · <a href="privacy-en.html">Privacy Policy</a></p></main></div><dialog id="supportDialog" aria-labelledby="supportTitle" aria-describedby="supportText">
  <div class="support-art">
   <button id="supportClose" type="button" aria-label="Close" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <img width="164" height="164" src="xiaolong-boba.webp" alt="Xiǎolóng holding a bubble tea">
@@ -261,10 +261,111 @@ async function play(){stopAudio();const epoch=audioEpoch,ref=card.audio;if(card.
  return HexaLessons.play({...card,say:card.simplified,lang:'zh-CN'},()=>{if(epoch===audioEpoch)$('audioStatus').textContent='Mandarin voice unavailable';},{requireMandarin:true,start:kind=>{if(epoch===audioEpoch&&kind!=='Recording')$('audioStatus').textContent=kind;}});
  }$('audioStatus').textContent=ref?'':'Audio unavailable';if(!ref)return;let src=ref;try{if(WebDecks.isLocalAudio(ref)){const blob=await WebDecks.audioBlob(ref);if(epoch!==audioEpoch)return;if(!blob)throw Error('Local audio missing');src=audioURL=URL.createObjectURL(blob);}if(epoch!==audioEpoch)return;const a=new Audio(src);audio=a;a.play().catch(()=>{if(audio===a)$('audioStatus').textContent='Tap speaker to play audio.';});}catch(e){if(epoch===audioEpoch)$('audioStatus').textContent=e.message||'Audio unavailable';}}
 function width(){if(!entry)return;entry.classList.toggle('empty',!tokens.length&&!raw);entry.style.width=!tokens.length&&!raw?'':Math.min(28,Math.max(1.5,raw.length+.8))+'ch';}
-function render(focus=false){const box=$('editor');box.replaceChildren();function addInput(){entry=document.createElement('input');entry.className='entry';entry.type='text';entry.autocomplete='off';entry.setAttribute('inputmode','text');entry.setAttribute('enterkeyhint','done');entry.setAttribute('autocorrect','off');entry.autocapitalize='none';entry.spellcheck=false;entry.setAttribute('aria-label','Pinyin syllable');entry.placeholder=tokens.length?'':'Type here';entry.value=raw;entry.addEventListener('input',()=>{raw=entry.value.replace(/\s/g,'').replace(/v/gi,'ü').replace(/[^a-zü:]/gi,'');entry.value=raw;width();updateTonePreview();persistSession();});entry.addEventListener('keydown',e=>{if(e.isComposing)return;if(/^[1-5]$/.test(e.key)){e.preventDefault();commit(Number(e.key));}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)check();}else if(e.key==='Escape'&&editing>=0){editing=-1;raw='';render(true);}else if(e.key==='Backspace'&&!raw&&editing<0&&tokens.length){e.preventDefault();erase();}else if(e.key===' '){e.preventDefault();if(raw)commit(5);}});box.append(entry);width();}
- tokens.forEach((x,i)=>{if(i===editing&&!checked){addInput();return;}const b=document.createElement('button');b.className='syllable';b.textContent=P.accent(x.s,x.t);b.setAttribute('aria-label',`Edit syllable ${i+1}: ${b.textContent}`);b.disabled=checked;b.onclick=()=>{if(raw&&editing===-1){$('msg').textContent='Choose a tone for the current syllable first.';return;}editing=i;raw=x.s;render(true);entry.select();};box.append(b);});if(editing<0&&!checked)addInput();if(focus&&entry&&!checked)entry.focus({preventScroll:true});updateTonePreview();persistSession();}
-function commit(t){if(checked)return;if(!raw&&tokens.length&&editing<0){tokens[tokens.length-1]={...tokens[tokens.length-1],t};render(true);return;}const x=P.token(raw,t);if(!x){$('msg').textContent='Type a syllable before choosing its tone.';return;}if(editing>=0)tokens[editing]=x;else tokens.push(x);editing=-1;raw='';$('msg').textContent='';render(true);}
-function erase(){if(raw){raw=raw.slice(0,-1);entry.value=raw;width();updateTonePreview();persistSession();}else if(editing>=0){tokens.splice(editing,1);editing=-1;render(true);}else if(tokens.length){const x=tokens.pop();raw=x.s;render(true);} }
+// Keep the native field attached while the user moves between syllables.
+// A Chinese IME owns the marked text until compositionend. Its updates are
+// snapshots, and rewriting even a separator can make it append each snapshot.
+let composing=false;
+function cleanPinyin(value){
+ return value.replace(/v/gi,'ü').replace(/[^a-zü:]/gi,'');
+}
+function readEntry(input,marked){
+ if(checked||input!==entry||!input.isConnected)return;
+ const next=cleanPinyin(input.value);
+ if(!marked&&input.value!==next){
+   const caret=cleanPinyin(input.value.slice(0,input.selectionStart)).length;
+   input.value=next;
+   input.setSelectionRange(caret,caret);
+ }
+ if(raw===next)return;
+ raw=next;
+ width();
+ updateTonePreview();
+ persistSession();
+}
+function createEntry(){
+ const input=document.createElement('input');
+ input.className='entry';
+ input.type='text';
+ input.autocomplete='off';
+ input.setAttribute('inputmode','text');
+ input.setAttribute('enterkeyhint','done');
+ input.setAttribute('autocorrect','off');
+ input.autocapitalize='none';
+ input.spellcheck=false;
+ input.setAttribute('aria-label','Pinyin syllable');
+ input.addEventListener('compositionstart',()=>{if(input===entry)composing=true;});
+ input.addEventListener('input',e=>readEntry(input,composing||e.isComposing));
+ input.addEventListener('compositionend',()=>{
+   if(input!==entry||!composing)return;
+   composing=false;
+   // Safari and Chromium deliver the final input in different orders.
+   readEntry(input,true);
+   requestAnimationFrame(()=>{if(!composing)readEntry(input,false);});
+ });
+ input.addEventListener('keydown',e=>{
+   if(checked||input!==entry||composing||e.isComposing||e.keyCode===229)return;
+   if(/^[1-5]$/.test(e.key)){e.preventDefault();if(!e.repeat)commit(Number(e.key));}
+   else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)check();}
+   else if(e.key==='Escape'&&editing>=0){editing=-1;raw='';render(true);}
+   else if(e.key==='Backspace'&&!raw&&editing<0&&tokens.length){e.preventDefault();erase();}
+   else if(e.key===' '){e.preventDefault();if(raw)commit(5);}
+ });
+ return input;
+}
+function focusEntry(){
+ if(!checked&&entry?.isConnected&&document.activeElement!==entry)entry.focus({preventScroll:true});
+}
+function render(focus=false){
+ if(checked)return;
+ const box=$('editor');
+ if(!entry||entry.parentNode!==box){
+   entry=createEntry();
+   box.replaceChildren(entry);
+ }
+ // Change only siblings. Moving the input itself also dismisses some keyboards.
+ for(const node of [...box.children])if(node!==entry)node.remove();
+ tokens.forEach((x,i)=>{
+   if(i===editing)return;
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='syllable';
+   b.textContent=P.accent(x.s,x.t);
+   b.setAttribute('aria-label','Edit syllable '+(i+1)+': '+b.textContent);
+   b.onclick=()=>{
+     if(raw&&editing===-1){$('msg').textContent='Choose a tone for the current syllable first.';return;}
+     editing=i;raw=x.s;render(true);entry.select();
+   };
+   if(editing<0||i<editing)box.insertBefore(b,entry);
+   else box.append(b);
+ });
+ composing=false;
+ entry.placeholder=tokens.length?'':'Type here';
+ if(entry.value!==raw)entry.value=raw;
+ width();
+ if(focus){
+   focusEntry();
+   entry.setSelectionRange(raw.length,raw.length);
+ }
+ updateTonePreview();
+ persistSession();
+}
+function commit(t){
+ if(checked)return;
+ if(!raw&&tokens.length&&editing<0){
+   tokens[tokens.length-1]={...tokens[tokens.length-1],t};render(true);return;
+ }
+ const x=P.token(raw,t);
+ if(!x){$('msg').textContent='Type a syllable before choosing its tone.';focusEntry();return;}
+ if(editing>=0)tokens[editing]=x;else tokens.push(x);
+ editing=-1;raw='';$('msg').textContent='';render(true);
+}
+function erase(){
+ if(checked)return;
+ if(raw)raw=raw.slice(0,-1);
+ else if(editing>=0){tokens.splice(editing,1);editing=-1;}
+ else if(tokens.length)raw=tokens.pop().s;
+ render(true);
+}
 function check(){if(checked)return;let input=tokens.map(x=>({...x}));if(raw){const x={s:P.base(raw),t:5};if(editing>=0){const old=tokens[editing];input[editing]={s:x.s,t:x.s===old.s?old.t:5};}else input.push(x);}if(!input.length){$('msg').textContent='Try typing at least one syllable.';return;}const r=P.evaluate(input,card.variants);input=r.input;checked=true;entry?.blur();lastExact=r.exact;$('study').classList.add('checked');if(r.exact)correctCount++;sessionAnswers[index]={typed:input.map(x=>P.accent(x.s,x.t)).join(''),correct:r.variant.spoken.map(x=>P.accent(x.s,x.t)).join('')};persistSession();$('controls').hidden=true;$('prompt').textContent='Your answer';$('editor').replaceChildren();r.ops.forEach(o=>{const el=document.createElement('span');el.className='syllable correction '+(o.status==='correct'?'good':o.status==='missing'?'missing':'bad');const actual=document.createElement('span');actual.textContent=o.input?P.accent(o.input.s,r.exact?r.variant.spoken[o.refIndex].t:o.input.t):'—';if(o.status!=='correct'&&o.input)actual.className='wrong-token';el.append(actual);const fix=document.createElement('small');fix.className='correction-fix';fix.textContent=o.status==='correct'?'✓':o.expected?P.accent(o.expected.s,o.expected.t):'Extra';el.append(fix);el.title=({correct:'Correct',tone:'Wrong tone',spelling:'Wrong spelling',missing:'Missing syllable',extra:'Extra syllable'})[o.status];$('editor').append(el);});$('verdict').textContent=r.exact?'Correct!':`${r.count} / ${r.variant.original.length} correct`;$('verdict').className=r.exact?'good':'bad';const toneObservations=r.ops.filter(o=>o.refIndex!=null&&r.variant.spoken[o.refIndex]&&o.status!=='extra').map(o=>({tone:r.variant.spoken[o.refIndex].t,correct:o.status==='correct'}));const counts=['tone','spelling','missing','extra'].map(k=>[k,r.ops.filter(o=>o.status===k).length]).filter(x=>x[1]);$('errors').textContent=r.exact?'':counts.map(([k,n])=>`${n} ${k==='tone'?'tone error':k==='spelling'?'spelling error':k==='missing'?'missing syllable':'extra syllable'}${n===1?'':'s'}`).join(' · ');const display=a=>a.map(x=>P.accent(x.s,x.t)).join('');$('correct').textContent=[...new Set([display(r.variant.spoken),...card.variants.map(v=>display(v.spoken))])].join(' / ');$('original').textContent='Source Pinyin: '+card.pinyin;$('meaning').textContent=card.meaning;document.querySelector('.examples-title').textContent=card.simplified?'Writing systems':'Example sentences';$('examples').textContent=card.examples||'No example sentence in source.';$('examples').classList.toggle('empty-example',!card.examples);const currentMode=sessionCardModes[index]||sessionMode;
 const previousError=progressData.mistakes.get(card.uid);
 const fix=$('fixProgress');
@@ -273,8 +374,14 @@ fix.textContent='Mistake Review · '+(r.exact?Math.min((previousError?.recovered
 if(currentMode!=='daily'&&(currentMode!=='mastered'||r.exact)){$('recommendation').textContent='Practice only · FSRS unchanged';$('ratings').replaceChildren();const b=document.createElement('button');b.textContent='Next Card';b.className='primary';b.style.gridColumn='1 / -1';b.style.marginTop='0';$('saveStatus').textContent='Your answer will be recorded in mistake history.';b.onclick=async()=>{if(saving)return;saving=true;b.disabled=true;$('restart').disabled=true;$('saveStatus').textContent='Saving practice…';try{await Progress.recordPractice(sessionDeck,card.uid,currentMode,{exact:r.exact,errors:Object.fromEntries(counts),tones:toneObservations,eventId:Session.eventId(sessionId,index)});index++;load();}catch(e){$('saveStatus').textContent='Not saved: '+e.message;b.disabled=false;}finally{saving=false;$('restart').disabled=false;}};$('ratings').append(b);$('result').hidden=false;return;}const recommended=r.exact?2:0;const previous=sessionStates.get(card.uid), choices=FSRS.options(previous);$('recommendation').textContent='Recommended: '+(r.exact?'Good':'Again');$('saveStatus').textContent='Choose a rating to save your review.';$('ratings').replaceChildren();['Again','Hard','Good','Easy'].forEach((label,i)=>{const b=document.createElement('button'),interval=document.createElement('small');interval.textContent=FSRS.label(choices[i].intervalMs);b.append(document.createTextNode(label),interval);b.setAttribute('aria-label',label);b.className=i===recommended?'recommended':'';b.onclick=async()=>{if(saving)return;saving=true;$('restart').disabled=true;const buttons=[...$('ratings').children];buttons.forEach(x=>x.disabled=true);$('saveStatus').textContent='Saving…';try{const saved=await Progress.save(sessionDeck,card.uid,previous,i+1,{exact:r.exact,errors:Object.fromEntries(counts),tones:toneObservations,eventId:Session.eventId(sessionId,index)});sessionStates.set(card.uid,saved);index++;load();}catch(e){$('saveStatus').textContent='Not saved: '+e.message;buttons.forEach(x=>x.disabled=false);}finally{saving=false;$('restart').disabled=false;}};$('ratings').append(b);});$('result').hidden=false;}
 const toneSymbols=['ˉ','ˊ','ˇ','ˋ','·'];
 function updateTonePreview(){const active=raw||(editing<0?tokens.at(-1)?.s:'')||'';$('tones').classList.toggle('tone-idle',!active);[...$('tones').children].forEach((b,i)=>{b.firstElementChild.textContent=active?P.accent(active,i+1):toneSymbols[i];});}
-toneSymbols.forEach((symbol,i)=>{const b=document.createElement('button');b.className='tone';const preview=document.createElement('span'),key=document.createElement('small');preview.textContent=symbol;key.textContent=i+1;b.append(preview,key);b.setAttribute('aria-label','Tone '+(i+1));b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>commit(i+1);$('tones').append(b);});
-$('umlaut').addEventListener('pointerdown',e=>e.preventDefault());$('umlaut').onclick=()=>{if(checked||!entry)return;const a=entry.selectionStart??raw.length,z=entry.selectionEnd??a;raw=raw.slice(0,a)+'ü'+raw.slice(z);entry.value=raw;width();updateTonePreview();persistSession();entry.focus({preventScroll:true});entry.setSelectionRange(a+1,a+1);};
+toneSymbols.forEach((symbol,i)=>{const b=document.createElement('button');b.className='tone';const preview=document.createElement('span'),key=document.createElement('small');preview.textContent=symbol;key.textContent=i+1;b.append(preview,key);b.setAttribute('aria-label','Tone '+(i+1));b.type='button';b.onclick=()=>commit(i+1);$('tones').append(b);});
+$('umlaut').onclick=()=>{
+ if(checked||!entry)return;
+ const pos=offset=>cleanPinyin(entry.value.slice(0,offset??entry.value.length)).length;
+ const a=pos(entry.selectionStart),z=pos(entry.selectionEnd);
+ raw=raw.slice(0,a)+'ü'+raw.slice(z);
+ render(true);entry.setSelectionRange(a+1,a+1);
+};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.repeat||!checked||saving||$('study').hidden||$('exitDialog').open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;if(e.key==='Enter'&&$('ratings').children.length===1&&e.target.tagName!=='BUTTON'){e.preventDefault();$('ratings').firstElementChild?.click();}});
 $('editor').addEventListener('click',e=>{if(e.target===$('editor')&&!checked)entry.focus();});$('start').onclick=()=>beginSession().catch(e=>{$('srsInfo').textContent='Unable to start: '+e.message;});$('restart').onclick=exitSession;$('again').onclick=returnHome;$('replay').onclick=()=>{play();if(!checked&&entry)entry.focus({preventScroll:true});};$('back').onclick=erase;$('clear').onclick=()=>{tokens=[];raw='';editing=-1;$('msg').textContent='';render(true);};$('check').onclick=check;
 
@@ -342,9 +449,14 @@ $('resumeSession').onclick=async()=>{if(starting||saving)return;if(typeof Cloud!
  document.addEventListener('focusout',schedule);
  new MutationObserver(schedule).observe(study,{attributes:true,attributeFilter:['hidden','class']});
  new MutationObserver(schedule).observe($('exitDialog'),{attributes:true,attributeFilter:['open']});
- // Keep native keyboard open when using the editing controls.
- for(const id of ['back','clear','replay']){
-   $(id).addEventListener('pointerdown',e=>{if(body.classList.contains('keyboard-open')&&document.activeElement?.matches('#editor .entry'))e.preventDefault();});
+ // WebKit can drop click if touch pointerdown is cancelled. Let touch
+ // through, block focus transfer on mousedown, and edit only on click.
+ function keepEntry(e){
+   if(e.pointerType!=='touch'&&!checked&&document.activeElement===entry&&e.target.closest('button'))e.preventDefault();
+ }
+ for(const id of ['tones','editor','umlaut','back','clear','replay','latin']){
+   $(id).addEventListener('pointerdown',keepEntry);
+   $(id).addEventListener('mousedown',keepEntry);
  }
  schedule();
 })();

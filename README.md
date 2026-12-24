@@ -1,3 +1,15 @@
+# Pinyin Lab v1.6.1 · Pinyin keyboard fix
+
+The study editor keeps the same input focused between syllables. Chinese keyboard composition is read for previews without replacing the text under composition. The change applies to Daily Review, Free Practice and Mistake Review for every deck.
+
+Upgrade from v1.6 by replacing public/index.html and public/sw.js together, or deploy the full package. No SQL or environment changes are required. The cache version changes automatically. Close older open tabs and reload. Keep browser storage to preserve local progress.
+
+Optional browser regression test with Playwright installed and a local preview on port 3000 (override with PINYIN_TEST_URL including #hsk):
+
+    node tests/study-input.browser.cjs chromium
+    node tests/study-input.browser.cjs webkit
+    node tests/study-input.browser.cjs firefox 1366
+
 # Pinyin Lab v1.6 · HSK 3.0 (2026)
 
 The HSK study deck ships separately from the two existing course decks and uses no Supabase audio quota. Keep the full public/hsk directory, including the 44 recording packs and the license notice. No new environment variables or database changes are needed for HSK. The v1.5.2 account deletion setup still applies if upgrading from an earlier version.
